@@ -113,6 +113,22 @@ final $typed_data.Uint8List feedbackRatingDescriptor = $convert.base64Decode(
     'VEQkFDS19SQVRJTkdfVEhVTUJTX1VQEAESHwobRkVFREJBQ0tfUkFUSU5HX1RIVU1CU19ET1dO'
     'EAISGwoXRkVFREJBQ0tfUkFUSU5HX0NMRUFSRUQQAw==');
 
+@$core.Deprecated('Use carouselMediaTypeDescriptor instead')
+const CarouselMediaType$json = {
+  '1': 'CarouselMediaType',
+  '2': [
+    {'1': 'CAROUSEL_MEDIA_TYPE_UNSPECIFIED', '2': 0},
+    {'1': 'CAROUSEL_MEDIA_TYPE_IMAGE', '2': 1},
+    {'1': 'CAROUSEL_MEDIA_TYPE_VIDEO', '2': 2},
+  ],
+};
+
+/// Descriptor for `CarouselMediaType`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List carouselMediaTypeDescriptor = $convert.base64Decode(
+    'ChFDYXJvdXNlbE1lZGlhVHlwZRIjCh9DQVJPVVNFTF9NRURJQV9UWVBFX1VOU1BFQ0lGSUVEEA'
+    'ASHQoZQ0FST1VTRUxfTUVESUFfVFlQRV9JTUFHRRABEh0KGUNBUk9VU0VMX01FRElBX1RZUEVf'
+    'VklERU8QAg==');
+
 @$core.Deprecated('Use connectionAckTypeDescriptor instead')
 const ConnectionAckType$json = {
   '1': 'ConnectionAckType',
@@ -409,6 +425,15 @@ const SdkMessage$json = {
       '10': 'productConfirmationMessageResponse'
     },
     {
+      '1': 'carousel_message_request',
+      '3': 53,
+      '4': 1,
+      '5': 11,
+      '6': '.yalo.external_channel.in_app.sdk.v2.CarouselMessageRequest',
+      '9': 0,
+      '10': 'carouselMessageRequest'
+    },
+    {
       '1': 'guidance_card_request',
       '3': 26,
       '4': 1,
@@ -504,13 +529,16 @@ final $typed_data.Uint8List sdkMessageDescriptor = $convert.base64Decode(
     'cm9kdWN0Q29uZmlybWF0aW9uTWVzc2FnZVJlcXVlc3QSnAEKJXByb2R1Y3RfY29uZmlybWF0aW'
     '9uX21lc3NhZ2VfcmVzcG9uc2UYMSABKAsyRy55YWxvLmV4dGVybmFsX2NoYW5uZWwuaW5fYXBw'
     'LnNkay52Mi5Qcm9kdWN0Q29uZmlybWF0aW9uTWVzc2FnZVJlc3BvbnNlSABSInByb2R1Y3RDb2'
-    '5maXJtYXRpb25NZXNzYWdlUmVzcG9uc2USbgoVZ3VpZGFuY2VfY2FyZF9yZXF1ZXN0GBogASgL'
-    'MjgueWFsby5leHRlcm5hbF9jaGFubmVsLmluX2FwcC5zZGsudjIuR3VpZGFuY2VDYXJkUmVxdW'
-    'VzdEgAUhNndWlkYW5jZUNhcmRSZXF1ZXN0EnEKFmd1aWRhbmNlX2NhcmRfcmVzcG9uc2UYGyAB'
-    'KAsyOS55YWxvLmV4dGVybmFsX2NoYW5uZWwuaW5fYXBwLnNkay52Mi5HdWlkYW5jZUNhcmRSZX'
-    'Nwb25zZUgAUhRndWlkYW5jZUNhcmRSZXNwb25zZRJ3ChhtZXNzYWdlX2ZlZWRiYWNrX3JlcXVl'
-    'c3QYNCABKAsyOy55YWxvLmV4dGVybmFsX2NoYW5uZWwuaW5fYXBwLnNkay52Mi5NZXNzYWdlRm'
-    'VlZGJhY2tSZXF1ZXN0SABSFm1lc3NhZ2VGZWVkYmFja1JlcXVlc3RCCQoHcGF5bG9hZA==');
+    '5maXJtYXRpb25NZXNzYWdlUmVzcG9uc2USdwoYY2Fyb3VzZWxfbWVzc2FnZV9yZXF1ZXN0GDUg'
+    'ASgLMjsueWFsby5leHRlcm5hbF9jaGFubmVsLmluX2FwcC5zZGsudjIuQ2Fyb3VzZWxNZXNzYW'
+    'dlUmVxdWVzdEgAUhZjYXJvdXNlbE1lc3NhZ2VSZXF1ZXN0Em4KFWd1aWRhbmNlX2NhcmRfcmVx'
+    'dWVzdBgaIAEoCzI4LnlhbG8uZXh0ZXJuYWxfY2hhbm5lbC5pbl9hcHAuc2RrLnYyLkd1aWRhbm'
+    'NlQ2FyZFJlcXVlc3RIAFITZ3VpZGFuY2VDYXJkUmVxdWVzdBJxChZndWlkYW5jZV9jYXJkX3Jl'
+    'c3BvbnNlGBsgASgLMjkueWFsby5leHRlcm5hbF9jaGFubmVsLmluX2FwcC5zZGsudjIuR3VpZG'
+    'FuY2VDYXJkUmVzcG9uc2VIAFIUZ3VpZGFuY2VDYXJkUmVzcG9uc2USdwoYbWVzc2FnZV9mZWVk'
+    'YmFja19yZXF1ZXN0GDQgASgLMjsueWFsby5leHRlcm5hbF9jaGFubmVsLmluX2FwcC5zZGsudj'
+    'IuTWVzc2FnZUZlZWRiYWNrUmVxdWVzdEgAUhZtZXNzYWdlRmVlZGJhY2tSZXF1ZXN0QgkKB3Bh'
+    'eWxvYWQ=');
 
 @$core.Deprecated('Use buttonDescriptor instead')
 const Button$json = {
@@ -1863,6 +1891,122 @@ final $typed_data.Uint8List productConfirmationMessageResponseDescriptor =
         'lhbG8uZXh0ZXJuYWxfY2hhbm5lbC5pbl9hcHAuc2RrLnYyLlJlc3BvbnNlU3RhdHVzUgZzdGF0'
         'dXMSOAoJdGltZXN0YW1wGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJdGltZX'
         'N0YW1w');
+
+@$core.Deprecated('Use carouselMediaDescriptor instead')
+const CarouselMedia$json = {
+  '1': 'CarouselMedia',
+  '2': [
+    {
+      '1': 'type',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.yalo.external_channel.in_app.sdk.v2.CarouselMediaType',
+      '10': 'type'
+    },
+    {'1': 'url', '3': 2, '4': 1, '5': 9, '10': 'url'},
+    {
+      '1': 'width_pixels',
+      '3': 3,
+      '4': 1,
+      '5': 5,
+      '9': 0,
+      '10': 'widthPixels',
+      '17': true
+    },
+    {
+      '1': 'height_pixels',
+      '3': 4,
+      '4': 1,
+      '5': 5,
+      '9': 1,
+      '10': 'heightPixels',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_width_pixels'},
+    {'1': '_height_pixels'},
+  ],
+};
+
+/// Descriptor for `CarouselMedia`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List carouselMediaDescriptor = $convert.base64Decode(
+    'Cg1DYXJvdXNlbE1lZGlhEkoKBHR5cGUYASABKA4yNi55YWxvLmV4dGVybmFsX2NoYW5uZWwuaW'
+    '5fYXBwLnNkay52Mi5DYXJvdXNlbE1lZGlhVHlwZVIEdHlwZRIQCgN1cmwYAiABKAlSA3VybBIm'
+    'Cgx3aWR0aF9waXhlbHMYAyABKAVIAFILd2lkdGhQaXhlbHOIAQESKAoNaGVpZ2h0X3BpeGVscx'
+    'gEIAEoBUgBUgxoZWlnaHRQaXhlbHOIAQFCDwoNX3dpZHRoX3BpeGVsc0IQCg5faGVpZ2h0X3Bp'
+    'eGVscw==');
+
+@$core.Deprecated('Use carouselItemDescriptor instead')
+const CarouselItem$json = {
+  '1': 'CarouselItem',
+  '2': [
+    {'1': 'title', '3': 1, '4': 1, '5': 9, '10': 'title'},
+    {
+      '1': 'media',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.yalo.external_channel.in_app.sdk.v2.CarouselMedia',
+      '10': 'media'
+    },
+    {
+      '1': 'buttons',
+      '3': 3,
+      '4': 3,
+      '5': 11,
+      '6': '.yalo.external_channel.in_app.sdk.v2.Button',
+      '10': 'buttons'
+    },
+  ],
+};
+
+/// Descriptor for `CarouselItem`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List carouselItemDescriptor = $convert.base64Decode(
+    'CgxDYXJvdXNlbEl0ZW0SFAoFdGl0bGUYASABKAlSBXRpdGxlEkgKBW1lZGlhGAIgASgLMjIueW'
+    'Fsby5leHRlcm5hbF9jaGFubmVsLmluX2FwcC5zZGsudjIuQ2Fyb3VzZWxNZWRpYVIFbWVkaWES'
+    'RQoHYnV0dG9ucxgDIAMoCzIrLnlhbG8uZXh0ZXJuYWxfY2hhbm5lbC5pbl9hcHAuc2RrLnYyLk'
+    'J1dHRvblIHYnV0dG9ucw==');
+
+@$core.Deprecated('Use carouselMessageRequestDescriptor instead')
+const CarouselMessageRequest$json = {
+  '1': 'CarouselMessageRequest',
+  '2': [
+    {
+      '1': 'timestamp',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'timestamp'
+    },
+    {
+      '1': 'items',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.yalo.external_channel.in_app.sdk.v2.CarouselItem',
+      '10': 'items'
+    },
+    {'1': 'header', '3': 3, '4': 1, '5': 9, '9': 0, '10': 'header', '17': true},
+    {'1': 'body', '3': 4, '4': 1, '5': 9, '9': 1, '10': 'body', '17': true},
+    {'1': 'footer', '3': 5, '4': 1, '5': 9, '9': 2, '10': 'footer', '17': true},
+  ],
+  '8': [
+    {'1': '_header'},
+    {'1': '_body'},
+    {'1': '_footer'},
+  ],
+};
+
+/// Descriptor for `CarouselMessageRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List carouselMessageRequestDescriptor = $convert.base64Decode(
+    'ChZDYXJvdXNlbE1lc3NhZ2VSZXF1ZXN0EjgKCXRpbWVzdGFtcBgBIAEoCzIaLmdvb2dsZS5wcm'
+    '90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJHCgVpdGVtcxgCIAMoCzIxLnlhbG8uZXh0ZXJu'
+    'YWxfY2hhbm5lbC5pbl9hcHAuc2RrLnYyLkNhcm91c2VsSXRlbVIFaXRlbXMSGwoGaGVhZGVyGA'
+    'MgASgJSABSBmhlYWRlcogBARIXCgRib2R5GAQgASgJSAFSBGJvZHmIAQESGwoGZm9vdGVyGAUg'
+    'ASgJSAJSBmZvb3RlcogBAUIJCgdfaGVhZGVyQgcKBV9ib2R5QgkKB19mb290ZXI=');
 
 @$core.Deprecated('Use chatStatusRequestDescriptor instead')
 const ChatStatusRequest$json = {

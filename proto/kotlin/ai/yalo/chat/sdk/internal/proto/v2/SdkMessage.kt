@@ -287,6 +287,14 @@ public class SdkMessage(
     schemaIndex = 29,
   )
   public val product_confirmation_message_response: ProductConfirmationMessageResponse? = null,
+  @field:WireField(
+    tag = 53,
+    adapter = "ai.yalo.chat.sdk.internal.proto.v2.CarouselMessageRequest#ADAPTER",
+    jsonName = "carouselMessageRequest",
+    oneofName = "payload",
+    schemaIndex = 30,
+  )
+  public val carousel_message_request: CarouselMessageRequest? = null,
   /**
    * Client → channel
    */
@@ -295,7 +303,7 @@ public class SdkMessage(
     adapter = "ai.yalo.chat.sdk.internal.proto.v2.GuidanceCardRequest#ADAPTER",
     jsonName = "guidanceCardRequest",
     oneofName = "payload",
-    schemaIndex = 30,
+    schemaIndex = 31,
   )
   public val guidance_card_request: GuidanceCardRequest? = null,
   @field:WireField(
@@ -303,7 +311,7 @@ public class SdkMessage(
     adapter = "ai.yalo.chat.sdk.internal.proto.v2.GuidanceCardResponse#ADAPTER",
     jsonName = "guidanceCardResponse",
     oneofName = "payload",
-    schemaIndex = 31,
+    schemaIndex = 32,
   )
   public val guidance_card_response: GuidanceCardResponse? = null,
   @field:WireField(
@@ -311,14 +319,14 @@ public class SdkMessage(
     adapter = "ai.yalo.chat.sdk.internal.proto.v2.MessageFeedbackRequest#ADAPTER",
     jsonName = "messageFeedbackRequest",
     oneofName = "payload",
-    schemaIndex = 32,
+    schemaIndex = 33,
   )
   public val message_feedback_request: MessageFeedbackRequest? = null,
   unknownFields: ByteString = ByteString.EMPTY,
 ) : Message<SdkMessage, Nothing>(ADAPTER, unknownFields) {
   init {
-    require(countNonNull(text_message_request, voice_note_message_request, image_message_request, message_receipt_request, attachment_message_request, video_message_request, add_to_cart_request, add_to_cart_response, remove_from_cart_request, remove_from_cart_response, clear_cart_request, clear_cart_response, add_promotion_request, add_promotion_response, update_cart_product_request, update_cart_product_response, get_cart_request, get_cart_response, promotion_message_request, promotion_message_response, product_message_request, product_message_response, chat_status_request, chat_status_response, custom_command_request, custom_command_response, product_confirmation_message_request, product_confirmation_message_response, guidance_card_request, guidance_card_response, message_feedback_request) <= 1) {
-      "At most one of text_message_request, voice_note_message_request, image_message_request, message_receipt_request, attachment_message_request, video_message_request, add_to_cart_request, add_to_cart_response, remove_from_cart_request, remove_from_cart_response, clear_cart_request, clear_cart_response, add_promotion_request, add_promotion_response, update_cart_product_request, update_cart_product_response, get_cart_request, get_cart_response, promotion_message_request, promotion_message_response, product_message_request, product_message_response, chat_status_request, chat_status_response, custom_command_request, custom_command_response, product_confirmation_message_request, product_confirmation_message_response, guidance_card_request, guidance_card_response, message_feedback_request may be non-null"
+    require(countNonNull(text_message_request, voice_note_message_request, image_message_request, message_receipt_request, attachment_message_request, video_message_request, add_to_cart_request, add_to_cart_response, remove_from_cart_request, remove_from_cart_response, clear_cart_request, clear_cart_response, add_promotion_request, add_promotion_response, update_cart_product_request, update_cart_product_response, get_cart_request, get_cart_response, promotion_message_request, promotion_message_response, product_message_request, product_message_response, chat_status_request, chat_status_response, custom_command_request, custom_command_response, product_confirmation_message_request, product_confirmation_message_response, carousel_message_request, guidance_card_request, guidance_card_response, message_feedback_request) <= 1) {
+      "At most one of text_message_request, voice_note_message_request, image_message_request, message_receipt_request, attachment_message_request, video_message_request, add_to_cart_request, add_to_cart_response, remove_from_cart_request, remove_from_cart_response, clear_cart_request, clear_cart_response, add_promotion_request, add_promotion_response, update_cart_product_request, update_cart_product_response, get_cart_request, get_cart_response, promotion_message_request, promotion_message_response, product_message_request, product_message_response, chat_status_request, chat_status_response, custom_command_request, custom_command_response, product_confirmation_message_request, product_confirmation_message_response, carousel_message_request, guidance_card_request, guidance_card_response, message_feedback_request may be non-null"
     }
   }
 
@@ -362,6 +370,7 @@ public class SdkMessage(
     if (custom_command_response != other.custom_command_response) return false
     if (product_confirmation_message_request != other.product_confirmation_message_request) return false
     if (product_confirmation_message_response != other.product_confirmation_message_response) return false
+    if (carousel_message_request != other.carousel_message_request) return false
     if (guidance_card_request != other.guidance_card_request) return false
     if (guidance_card_response != other.guidance_card_response) return false
     if (message_feedback_request != other.message_feedback_request) return false
@@ -402,6 +411,7 @@ public class SdkMessage(
       result = result * 37 + (custom_command_response?.hashCode() ?: 0)
       result = result * 37 + (product_confirmation_message_request?.hashCode() ?: 0)
       result = result * 37 + (product_confirmation_message_response?.hashCode() ?: 0)
+      result = result * 37 + (carousel_message_request?.hashCode() ?: 0)
       result = result * 37 + (guidance_card_request?.hashCode() ?: 0)
       result = result * 37 + (guidance_card_response?.hashCode() ?: 0)
       result = result * 37 + (message_feedback_request?.hashCode() ?: 0)
@@ -442,6 +452,7 @@ public class SdkMessage(
     if (custom_command_response != null) result += """custom_command_response=$custom_command_response"""
     if (product_confirmation_message_request != null) result += """product_confirmation_message_request=$product_confirmation_message_request"""
     if (product_confirmation_message_response != null) result += """product_confirmation_message_response=$product_confirmation_message_response"""
+    if (carousel_message_request != null) result += """carousel_message_request=$carousel_message_request"""
     if (guidance_card_request != null) result += """guidance_card_request=$guidance_card_request"""
     if (guidance_card_response != null) result += """guidance_card_response=$guidance_card_response"""
     if (message_feedback_request != null) result += """message_feedback_request=$message_feedback_request"""
@@ -479,11 +490,12 @@ public class SdkMessage(
     custom_command_response: CustomCommandResponse? = this.custom_command_response,
     product_confirmation_message_request: ProductConfirmationMessageRequest? = this.product_confirmation_message_request,
     product_confirmation_message_response: ProductConfirmationMessageResponse? = this.product_confirmation_message_response,
+    carousel_message_request: CarouselMessageRequest? = this.carousel_message_request,
     guidance_card_request: GuidanceCardRequest? = this.guidance_card_request,
     guidance_card_response: GuidanceCardResponse? = this.guidance_card_response,
     message_feedback_request: MessageFeedbackRequest? = this.message_feedback_request,
     unknownFields: ByteString = this.unknownFields,
-  ): SdkMessage = SdkMessage(correlation_id, timestamp, text_message_request, voice_note_message_request, image_message_request, message_receipt_request, attachment_message_request, video_message_request, add_to_cart_request, add_to_cart_response, remove_from_cart_request, remove_from_cart_response, clear_cart_request, clear_cart_response, add_promotion_request, add_promotion_response, update_cart_product_request, update_cart_product_response, get_cart_request, get_cart_response, promotion_message_request, promotion_message_response, product_message_request, product_message_response, chat_status_request, chat_status_response, custom_command_request, custom_command_response, product_confirmation_message_request, product_confirmation_message_response, guidance_card_request, guidance_card_response, message_feedback_request, unknownFields)
+  ): SdkMessage = SdkMessage(correlation_id, timestamp, text_message_request, voice_note_message_request, image_message_request, message_receipt_request, attachment_message_request, video_message_request, add_to_cart_request, add_to_cart_response, remove_from_cart_request, remove_from_cart_response, clear_cart_request, clear_cart_response, add_promotion_request, add_promotion_response, update_cart_product_request, update_cart_product_response, get_cart_request, get_cart_response, promotion_message_request, promotion_message_response, product_message_request, product_message_response, chat_status_request, chat_status_response, custom_command_request, custom_command_response, product_confirmation_message_request, product_confirmation_message_response, carousel_message_request, guidance_card_request, guidance_card_response, message_feedback_request, unknownFields)
 
   public companion object {
     @JvmField
@@ -531,6 +543,7 @@ public class SdkMessage(
         size += CustomCommandResponse.ADAPTER.encodedSizeWithTag(37, value.custom_command_response)
         size += ProductConfirmationMessageRequest.ADAPTER.encodedSizeWithTag(48, value.product_confirmation_message_request)
         size += ProductConfirmationMessageResponse.ADAPTER.encodedSizeWithTag(49, value.product_confirmation_message_response)
+        size += CarouselMessageRequest.ADAPTER.encodedSizeWithTag(53, value.carousel_message_request)
         size += GuidanceCardRequest.ADAPTER.encodedSizeWithTag(26, value.guidance_card_request)
         size += GuidanceCardResponse.ADAPTER.encodedSizeWithTag(27, value.guidance_card_response)
         size += MessageFeedbackRequest.ADAPTER.encodedSizeWithTag(52, value.message_feedback_request)
@@ -572,6 +585,7 @@ public class SdkMessage(
         CustomCommandResponse.ADAPTER.encodeWithTag(writer, 37, value.custom_command_response)
         ProductConfirmationMessageRequest.ADAPTER.encodeWithTag(writer, 48, value.product_confirmation_message_request)
         ProductConfirmationMessageResponse.ADAPTER.encodeWithTag(writer, 49, value.product_confirmation_message_response)
+        CarouselMessageRequest.ADAPTER.encodeWithTag(writer, 53, value.carousel_message_request)
         GuidanceCardRequest.ADAPTER.encodeWithTag(writer, 26, value.guidance_card_request)
         GuidanceCardResponse.ADAPTER.encodeWithTag(writer, 27, value.guidance_card_response)
         MessageFeedbackRequest.ADAPTER.encodeWithTag(writer, 52, value.message_feedback_request)
@@ -583,6 +597,7 @@ public class SdkMessage(
         MessageFeedbackRequest.ADAPTER.encodeWithTag(writer, 52, value.message_feedback_request)
         GuidanceCardResponse.ADAPTER.encodeWithTag(writer, 27, value.guidance_card_response)
         GuidanceCardRequest.ADAPTER.encodeWithTag(writer, 26, value.guidance_card_request)
+        CarouselMessageRequest.ADAPTER.encodeWithTag(writer, 53, value.carousel_message_request)
         ProductConfirmationMessageResponse.ADAPTER.encodeWithTag(writer, 49, value.product_confirmation_message_response)
         ProductConfirmationMessageRequest.ADAPTER.encodeWithTag(writer, 48, value.product_confirmation_message_request)
         CustomCommandResponse.ADAPTER.encodeWithTag(writer, 37, value.custom_command_response)
@@ -650,6 +665,7 @@ public class SdkMessage(
         var custom_command_response: CustomCommandResponse? = null
         var product_confirmation_message_request: ProductConfirmationMessageRequest? = null
         var product_confirmation_message_response: ProductConfirmationMessageResponse? = null
+        var carousel_message_request: CarouselMessageRequest? = null
         var guidance_card_request: GuidanceCardRequest? = null
         var guidance_card_response: GuidanceCardResponse? = null
         var message_feedback_request: MessageFeedbackRequest? = null
@@ -685,6 +701,7 @@ public class SdkMessage(
             37 -> custom_command_response = CustomCommandResponse.ADAPTER.decode(reader)
             48 -> product_confirmation_message_request = ProductConfirmationMessageRequest.ADAPTER.decode(reader)
             49 -> product_confirmation_message_response = ProductConfirmationMessageResponse.ADAPTER.decode(reader)
+            53 -> carousel_message_request = CarouselMessageRequest.ADAPTER.decode(reader)
             26 -> guidance_card_request = GuidanceCardRequest.ADAPTER.decode(reader)
             27 -> guidance_card_response = GuidanceCardResponse.ADAPTER.decode(reader)
             52 -> message_feedback_request = MessageFeedbackRequest.ADAPTER.decode(reader)
@@ -722,6 +739,7 @@ public class SdkMessage(
           custom_command_response = custom_command_response,
           product_confirmation_message_request = product_confirmation_message_request,
           product_confirmation_message_response = product_confirmation_message_response,
+          carousel_message_request = carousel_message_request,
           guidance_card_request = guidance_card_request,
           guidance_card_response = guidance_card_response,
           message_feedback_request = message_feedback_request,
@@ -759,6 +777,7 @@ public class SdkMessage(
         custom_command_response = value.custom_command_response?.let(CustomCommandResponse.ADAPTER::redact),
         product_confirmation_message_request = value.product_confirmation_message_request?.let(ProductConfirmationMessageRequest.ADAPTER::redact),
         product_confirmation_message_response = value.product_confirmation_message_response?.let(ProductConfirmationMessageResponse.ADAPTER::redact),
+        carousel_message_request = value.carousel_message_request?.let(CarouselMessageRequest.ADAPTER::redact),
         guidance_card_request = value.guidance_card_request?.let(GuidanceCardRequest.ADAPTER::redact),
         guidance_card_response = value.guidance_card_response?.let(GuidanceCardResponse.ADAPTER::redact),
         message_feedback_request = value.message_feedback_request?.let(MessageFeedbackRequest.ADAPTER::redact),

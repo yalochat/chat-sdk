@@ -339,6 +339,56 @@ func (FeedbackRating) EnumDescriptor() ([]byte, []int) {
 	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{5}
 }
 
+// CarouselMediaType tells the client how to render a carousel card's media.
+type CarouselMediaType int32
+
+const (
+	CarouselMediaType_CAROUSEL_MEDIA_TYPE_UNSPECIFIED CarouselMediaType = 0
+	CarouselMediaType_CAROUSEL_MEDIA_TYPE_IMAGE       CarouselMediaType = 1
+	CarouselMediaType_CAROUSEL_MEDIA_TYPE_VIDEO       CarouselMediaType = 2
+)
+
+// Enum value maps for CarouselMediaType.
+var (
+	CarouselMediaType_name = map[int32]string{
+		0: "CAROUSEL_MEDIA_TYPE_UNSPECIFIED",
+		1: "CAROUSEL_MEDIA_TYPE_IMAGE",
+		2: "CAROUSEL_MEDIA_TYPE_VIDEO",
+	}
+	CarouselMediaType_value = map[string]int32{
+		"CAROUSEL_MEDIA_TYPE_UNSPECIFIED": 0,
+		"CAROUSEL_MEDIA_TYPE_IMAGE":       1,
+		"CAROUSEL_MEDIA_TYPE_VIDEO":       2,
+	}
+)
+
+func (x CarouselMediaType) Enum() *CarouselMediaType {
+	p := new(CarouselMediaType)
+	*p = x
+	return p
+}
+
+func (x CarouselMediaType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CarouselMediaType) Descriptor() protoreflect.EnumDescriptor {
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[6].Descriptor()
+}
+
+func (CarouselMediaType) Type() protoreflect.EnumType {
+	return &file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[6]
+}
+
+func (x CarouselMediaType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CarouselMediaType.Descriptor instead.
+func (CarouselMediaType) EnumDescriptor() ([]byte, []int) {
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{6}
+}
+
 // ConnectionAckType discriminates the variants of a ConnectionAck frame.
 type ConnectionAckType int32
 
@@ -370,11 +420,11 @@ func (x ConnectionAckType) String() string {
 }
 
 func (ConnectionAckType) Descriptor() protoreflect.EnumDescriptor {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[6].Descriptor()
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[7].Descriptor()
 }
 
 func (ConnectionAckType) Type() protoreflect.EnumType {
-	return &file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[6]
+	return &file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[7]
 }
 
 func (x ConnectionAckType) Number() protoreflect.EnumNumber {
@@ -383,7 +433,7 @@ func (x ConnectionAckType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ConnectionAckType.Descriptor instead.
 func (ConnectionAckType) EnumDescriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{6}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{7}
 }
 
 // SdkMessageAckType discriminates the variants of an SdkMessageAck frame.
@@ -417,11 +467,11 @@ func (x SdkMessageAckType) String() string {
 }
 
 func (SdkMessageAckType) Descriptor() protoreflect.EnumDescriptor {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[7].Descriptor()
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[8].Descriptor()
 }
 
 func (SdkMessageAckType) Type() protoreflect.EnumType {
-	return &file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[7]
+	return &file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[8]
 }
 
 func (x SdkMessageAckType) Number() protoreflect.EnumNumber {
@@ -430,7 +480,7 @@ func (x SdkMessageAckType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SdkMessageAckType.Descriptor instead.
 func (SdkMessageAckType) EnumDescriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{7}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{8}
 }
 
 // Orientation controls how the product list is rendered in the client UI.
@@ -467,11 +517,11 @@ func (x ProductMessageRequest_Orientation) String() string {
 }
 
 func (ProductMessageRequest_Orientation) Descriptor() protoreflect.EnumDescriptor {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[8].Descriptor()
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[9].Descriptor()
 }
 
 func (ProductMessageRequest_Orientation) Type() protoreflect.EnumType {
-	return &file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[8]
+	return &file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes[9]
 }
 
 func (x ProductMessageRequest_Orientation) Number() protoreflect.EnumNumber {
@@ -521,6 +571,7 @@ type SdkMessage struct {
 	//	*SdkMessage_CustomCommandResponse
 	//	*SdkMessage_ProductConfirmationMessageRequest
 	//	*SdkMessage_ProductConfirmationMessageResponse
+	//	*SdkMessage_CarouselMessageRequest
 	//	*SdkMessage_GuidanceCardRequest
 	//	*SdkMessage_GuidanceCardResponse
 	//	*SdkMessage_MessageFeedbackRequest
@@ -832,6 +883,15 @@ func (x *SdkMessage) GetProductConfirmationMessageResponse() *ProductConfirmatio
 	return nil
 }
 
+func (x *SdkMessage) GetCarouselMessageRequest() *CarouselMessageRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*SdkMessage_CarouselMessageRequest); ok {
+			return x.CarouselMessageRequest
+		}
+	}
+	return nil
+}
+
 func (x *SdkMessage) GetGuidanceCardRequest() *GuidanceCardRequest {
 	if x != nil {
 		if x, ok := x.Payload.(*SdkMessage_GuidanceCardRequest); ok {
@@ -977,6 +1037,10 @@ type SdkMessage_ProductConfirmationMessageResponse struct {
 	ProductConfirmationMessageResponse *ProductConfirmationMessageResponse `protobuf:"bytes,49,opt,name=product_confirmation_message_response,json=productConfirmationMessageResponse,proto3,oneof"`
 }
 
+type SdkMessage_CarouselMessageRequest struct {
+	CarouselMessageRequest *CarouselMessageRequest `protobuf:"bytes,53,opt,name=carousel_message_request,json=carouselMessageRequest,proto3,oneof"`
+}
+
 type SdkMessage_GuidanceCardRequest struct {
 	// Client → channel
 	GuidanceCardRequest *GuidanceCardRequest `protobuf:"bytes,26,opt,name=guidance_card_request,json=guidanceCardRequest,proto3,oneof"`
@@ -1045,6 +1109,8 @@ func (*SdkMessage_CustomCommandResponse) isSdkMessage_Payload() {}
 func (*SdkMessage_ProductConfirmationMessageRequest) isSdkMessage_Payload() {}
 
 func (*SdkMessage_ProductConfirmationMessageResponse) isSdkMessage_Payload() {}
+
+func (*SdkMessage_CarouselMessageRequest) isSdkMessage_Payload() {}
 
 func (*SdkMessage_GuidanceCardRequest) isSdkMessage_Payload() {}
 
@@ -3650,6 +3716,221 @@ func (x *ProductConfirmationMessageResponse) GetTimestamp() *timestamppb.Timesta
 	return nil
 }
 
+// CarouselMedia is the image or video shown at the top of a carousel card.
+// width_pixels and height_pixels let the client size the card before the
+// media loads. They are absent when the source does not know them.
+type CarouselMedia struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Type          CarouselMediaType      `protobuf:"varint,1,opt,name=type,proto3,enum=yalo.external_channel.in_app.sdk.v2.CarouselMediaType" json:"type,omitempty"`
+	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	WidthPixels   *int32                 `protobuf:"varint,3,opt,name=width_pixels,json=widthPixels,proto3,oneof" json:"width_pixels,omitempty"`
+	HeightPixels  *int32                 `protobuf:"varint,4,opt,name=height_pixels,json=heightPixels,proto3,oneof" json:"height_pixels,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CarouselMedia) Reset() {
+	*x = CarouselMedia{}
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CarouselMedia) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CarouselMedia) ProtoMessage() {}
+
+func (x *CarouselMedia) ProtoReflect() protoreflect.Message {
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CarouselMedia.ProtoReflect.Descriptor instead.
+func (*CarouselMedia) Descriptor() ([]byte, []int) {
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *CarouselMedia) GetType() CarouselMediaType {
+	if x != nil {
+		return x.Type
+	}
+	return CarouselMediaType_CAROUSEL_MEDIA_TYPE_UNSPECIFIED
+}
+
+func (x *CarouselMedia) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *CarouselMedia) GetWidthPixels() int32 {
+	if x != nil && x.WidthPixels != nil {
+		return *x.WidthPixels
+	}
+	return 0
+}
+
+func (x *CarouselMedia) GetHeightPixels() int32 {
+	if x != nil && x.HeightPixels != nil {
+		return *x.HeightPixels
+	}
+	return 0
+}
+
+// CarouselItem is a single card inside a carousel.
+type CarouselItem struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Title string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	// Absent when the card has no media.
+	Media         *CarouselMedia `protobuf:"bytes,2,opt,name=media,proto3" json:"media,omitempty"`
+	Buttons       []*Button      `protobuf:"bytes,3,rep,name=buttons,proto3" json:"buttons,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CarouselItem) Reset() {
+	*x = CarouselItem{}
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CarouselItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CarouselItem) ProtoMessage() {}
+
+func (x *CarouselItem) ProtoReflect() protoreflect.Message {
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CarouselItem.ProtoReflect.Descriptor instead.
+func (*CarouselItem) Descriptor() ([]byte, []int) {
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *CarouselItem) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *CarouselItem) GetMedia() *CarouselMedia {
+	if x != nil {
+		return x.Media
+	}
+	return nil
+}
+
+func (x *CarouselItem) GetButtons() []*Button {
+	if x != nil {
+		return x.Buttons
+	}
+	return nil
+}
+
+// CarouselMessageRequest delivers a horizontal list of cards, each with its
+// own media, title and buttons. It maps a yalo-message ListContent of type
+// CAROUSEL: title becomes header, caption becomes body and footer stays footer.
+type CarouselMessageRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Timestamp *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	Items     []*CarouselItem        `protobuf:"bytes,2,rep,name=items,proto3" json:"items,omitempty"`
+	// Structural text rendered above the cards.
+	Header *string `protobuf:"bytes,3,opt,name=header,proto3,oneof" json:"header,omitempty"`
+	// Text rendered between the header and the cards.
+	Body *string `protobuf:"bytes,4,opt,name=body,proto3,oneof" json:"body,omitempty"`
+	// Structural text rendered below the cards.
+	Footer        *string `protobuf:"bytes,5,opt,name=footer,proto3,oneof" json:"footer,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CarouselMessageRequest) Reset() {
+	*x = CarouselMessageRequest{}
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CarouselMessageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CarouselMessageRequest) ProtoMessage() {}
+
+func (x *CarouselMessageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CarouselMessageRequest.ProtoReflect.Descriptor instead.
+func (*CarouselMessageRequest) Descriptor() ([]byte, []int) {
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *CarouselMessageRequest) GetTimestamp() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Timestamp
+	}
+	return nil
+}
+
+func (x *CarouselMessageRequest) GetItems() []*CarouselItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *CarouselMessageRequest) GetHeader() string {
+	if x != nil && x.Header != nil {
+		return *x.Header
+	}
+	return ""
+}
+
+func (x *CarouselMessageRequest) GetBody() string {
+	if x != nil && x.Body != nil {
+		return *x.Body
+	}
+	return ""
+}
+
+func (x *CarouselMessageRequest) GetFooter() string {
+	if x != nil && x.Footer != nil {
+		return *x.Footer
+	}
+	return ""
+}
+
 // ChatStatusRequest pushes a custom status string to display in the chat UI.
 type ChatStatusRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -3661,7 +3942,7 @@ type ChatStatusRequest struct {
 
 func (x *ChatStatusRequest) Reset() {
 	*x = ChatStatusRequest{}
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[36]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3673,7 +3954,7 @@ func (x *ChatStatusRequest) String() string {
 func (*ChatStatusRequest) ProtoMessage() {}
 
 func (x *ChatStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[36]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3686,7 +3967,7 @@ func (x *ChatStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatStatusRequest.ProtoReflect.Descriptor instead.
 func (*ChatStatusRequest) Descriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{36}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ChatStatusRequest) GetStatus() string {
@@ -3714,7 +3995,7 @@ type ChatStatusResponse struct {
 
 func (x *ChatStatusResponse) Reset() {
 	*x = ChatStatusResponse{}
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[37]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3726,7 +4007,7 @@ func (x *ChatStatusResponse) String() string {
 func (*ChatStatusResponse) ProtoMessage() {}
 
 func (x *ChatStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[37]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3739,7 +4020,7 @@ func (x *ChatStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatStatusResponse.ProtoReflect.Descriptor instead.
 func (*ChatStatusResponse) Descriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{37}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ChatStatusResponse) GetStatus() ResponseStatus {
@@ -3768,7 +4049,7 @@ type CustomCommandRequest struct {
 
 func (x *CustomCommandRequest) Reset() {
 	*x = CustomCommandRequest{}
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[38]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3780,7 +4061,7 @@ func (x *CustomCommandRequest) String() string {
 func (*CustomCommandRequest) ProtoMessage() {}
 
 func (x *CustomCommandRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[38]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3793,7 +4074,7 @@ func (x *CustomCommandRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomCommandRequest.ProtoReflect.Descriptor instead.
 func (*CustomCommandRequest) Descriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{38}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *CustomCommandRequest) GetCommandId() string {
@@ -3829,7 +4110,7 @@ type CustomCommandResponse struct {
 
 func (x *CustomCommandResponse) Reset() {
 	*x = CustomCommandResponse{}
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[39]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3841,7 +4122,7 @@ func (x *CustomCommandResponse) String() string {
 func (*CustomCommandResponse) ProtoMessage() {}
 
 func (x *CustomCommandResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[39]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3854,7 +4135,7 @@ func (x *CustomCommandResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomCommandResponse.ProtoReflect.Descriptor instead.
 func (*CustomCommandResponse) Descriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{39}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *CustomCommandResponse) GetStatus() ResponseStatus {
@@ -3892,7 +4173,7 @@ type AuthRequest struct {
 
 func (x *AuthRequest) Reset() {
 	*x = AuthRequest{}
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[40]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3904,7 +4185,7 @@ func (x *AuthRequest) String() string {
 func (*AuthRequest) ProtoMessage() {}
 
 func (x *AuthRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[40]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3917,7 +4198,7 @@ func (x *AuthRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRequest.ProtoReflect.Descriptor instead.
 func (*AuthRequest) Descriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{40}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *AuthRequest) GetUserType() string {
@@ -3960,7 +4241,7 @@ type RefreshTokenRequest struct {
 
 func (x *RefreshTokenRequest) Reset() {
 	*x = RefreshTokenRequest{}
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[41]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3972,7 +4253,7 @@ func (x *RefreshTokenRequest) String() string {
 func (*RefreshTokenRequest) ProtoMessage() {}
 
 func (x *RefreshTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[41]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3985,7 +4266,7 @@ func (x *RefreshTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshTokenRequest.ProtoReflect.Descriptor instead.
 func (*RefreshTokenRequest) Descriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{41}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *RefreshTokenRequest) GetGrantType() string {
@@ -4016,7 +4297,7 @@ type AuthResponse struct {
 
 func (x *AuthResponse) Reset() {
 	*x = AuthResponse{}
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[42]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4028,7 +4309,7 @@ func (x *AuthResponse) String() string {
 func (*AuthResponse) ProtoMessage() {}
 
 func (x *AuthResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[42]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4041,7 +4322,7 @@ func (x *AuthResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthResponse.ProtoReflect.Descriptor instead.
 func (*AuthResponse) Descriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{42}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *AuthResponse) GetAccessToken() string {
@@ -4094,7 +4375,7 @@ type ConnectionAck struct {
 
 func (x *ConnectionAck) Reset() {
 	*x = ConnectionAck{}
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[43]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4106,7 +4387,7 @@ func (x *ConnectionAck) String() string {
 func (*ConnectionAck) ProtoMessage() {}
 
 func (x *ConnectionAck) ProtoReflect() protoreflect.Message {
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[43]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4119,7 +4400,7 @@ func (x *ConnectionAck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectionAck.ProtoReflect.Descriptor instead.
 func (*ConnectionAck) Descriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{43}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ConnectionAck) GetType() ConnectionAckType {
@@ -4158,7 +4439,7 @@ type SdkMessageAck struct {
 
 func (x *SdkMessageAck) Reset() {
 	*x = SdkMessageAck{}
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[44]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4170,7 +4451,7 @@ func (x *SdkMessageAck) String() string {
 func (*SdkMessageAck) ProtoMessage() {}
 
 func (x *SdkMessageAck) ProtoReflect() protoreflect.Message {
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[44]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4183,7 +4464,7 @@ func (x *SdkMessageAck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SdkMessageAck.ProtoReflect.Descriptor instead.
 func (*SdkMessageAck) Descriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{44}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SdkMessageAck) GetType() SdkMessageAckType {
@@ -4228,7 +4509,7 @@ type PollMessageItem struct {
 
 func (x *PollMessageItem) Reset() {
 	*x = PollMessageItem{}
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[45]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4240,7 +4521,7 @@ func (x *PollMessageItem) String() string {
 func (*PollMessageItem) ProtoMessage() {}
 
 func (x *PollMessageItem) ProtoReflect() protoreflect.Message {
-	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[45]
+	mi := &file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4253,7 +4534,7 @@ func (x *PollMessageItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PollMessageItem.ProtoReflect.Descriptor instead.
 func (*PollMessageItem) Descriptor() ([]byte, []int) {
-	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{45}
+	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *PollMessageItem) GetId() string {
@@ -4295,7 +4576,7 @@ var File_events_external_channel_in_app_sdk_sdk_message_proto protoreflect.FileD
 
 const file_events_external_channel_in_app_sdk_sdk_message_proto_rawDesc = "" +
 	"\n" +
-	"4events/external_channel/in_app/sdk/sdk_message.proto\x12#yalo.external_channel.in_app.sdk.v2\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb9\x1d\n" +
+	"4events/external_channel/in_app/sdk/sdk_message.proto\x12#yalo.external_channel.in_app.sdk.v2\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb2\x1e\n" +
 	"\n" +
 	"SdkMessage\x12%\n" +
 	"\x0ecorrelation_id\x18\x01 \x01(\tR\rcorrelationId\x128\n" +
@@ -4328,7 +4609,8 @@ const file_events_external_channel_in_app_sdk_sdk_message_proto_rawDesc = "" +
 	"\x16custom_command_request\x18$ \x01(\v29.yalo.external_channel.in_app.sdk.v2.CustomCommandRequestH\x00R\x14customCommandRequest\x12t\n" +
 	"\x17custom_command_response\x18% \x01(\v2:.yalo.external_channel.in_app.sdk.v2.CustomCommandResponseH\x00R\x15customCommandResponse\x12\x99\x01\n" +
 	"$product_confirmation_message_request\x180 \x01(\v2F.yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageRequestH\x00R!productConfirmationMessageRequest\x12\x9c\x01\n" +
-	"%product_confirmation_message_response\x181 \x01(\v2G.yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageResponseH\x00R\"productConfirmationMessageResponse\x12n\n" +
+	"%product_confirmation_message_response\x181 \x01(\v2G.yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageResponseH\x00R\"productConfirmationMessageResponse\x12w\n" +
+	"\x18carousel_message_request\x185 \x01(\v2;.yalo.external_channel.in_app.sdk.v2.CarouselMessageRequestH\x00R\x16carouselMessageRequest\x12n\n" +
 	"\x15guidance_card_request\x18\x1a \x01(\v28.yalo.external_channel.in_app.sdk.v2.GuidanceCardRequestH\x00R\x13guidanceCardRequest\x12q\n" +
 	"\x16guidance_card_response\x18\x1b \x01(\v29.yalo.external_channel.in_app.sdk.v2.GuidanceCardResponseH\x00R\x14guidanceCardResponse\x12w\n" +
 	"\x18message_feedback_request\x184 \x01(\v2;.yalo.external_channel.in_app.sdk.v2.MessageFeedbackRequestH\x00R\x16messageFeedbackRequestB\t\n" +
@@ -4576,7 +4858,27 @@ const file_events_external_channel_in_app_sdk_sdk_message_proto_rawDesc = "" +
 	"\t_subunits\"\xab\x01\n" +
 	"\"ProductConfirmationMessageResponse\x12K\n" +
 	"\x06status\x18\x01 \x01(\x0e23.yalo.external_channel.in_app.sdk.v2.ResponseStatusR\x06status\x128\n" +
-	"\ttimestamp\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\"e\n" +
+	"\ttimestamp\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\"\xe2\x01\n" +
+	"\rCarouselMedia\x12J\n" +
+	"\x04type\x18\x01 \x01(\x0e26.yalo.external_channel.in_app.sdk.v2.CarouselMediaTypeR\x04type\x12\x10\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url\x12&\n" +
+	"\fwidth_pixels\x18\x03 \x01(\x05H\x00R\vwidthPixels\x88\x01\x01\x12(\n" +
+	"\rheight_pixels\x18\x04 \x01(\x05H\x01R\fheightPixels\x88\x01\x01B\x0f\n" +
+	"\r_width_pixelsB\x10\n" +
+	"\x0e_height_pixels\"\xb5\x01\n" +
+	"\fCarouselItem\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12H\n" +
+	"\x05media\x18\x02 \x01(\v22.yalo.external_channel.in_app.sdk.v2.CarouselMediaR\x05media\x12E\n" +
+	"\abuttons\x18\x03 \x03(\v2+.yalo.external_channel.in_app.sdk.v2.ButtonR\abuttons\"\x8d\x02\n" +
+	"\x16CarouselMessageRequest\x128\n" +
+	"\ttimestamp\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12G\n" +
+	"\x05items\x18\x02 \x03(\v21.yalo.external_channel.in_app.sdk.v2.CarouselItemR\x05items\x12\x1b\n" +
+	"\x06header\x18\x03 \x01(\tH\x00R\x06header\x88\x01\x01\x12\x17\n" +
+	"\x04body\x18\x04 \x01(\tH\x01R\x04body\x88\x01\x01\x12\x1b\n" +
+	"\x06footer\x18\x05 \x01(\tH\x02R\x06footer\x88\x01\x01B\t\n" +
+	"\a_headerB\a\n" +
+	"\x05_bodyB\t\n" +
+	"\a_footer\"e\n" +
 	"\x11ChatStatusRequest\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x128\n" +
 	"\ttimestamp\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\"\x9b\x01\n" +
@@ -4653,7 +4955,11 @@ const file_events_external_channel_in_app_sdk_sdk_message_proto_rawDesc = "" +
 	"\x1bFEEDBACK_RATING_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19FEEDBACK_RATING_THUMBS_UP\x10\x01\x12\x1f\n" +
 	"\x1bFEEDBACK_RATING_THUMBS_DOWN\x10\x02\x12\x1b\n" +
-	"\x17FEEDBACK_RATING_CLEARED\x10\x03*`\n" +
+	"\x17FEEDBACK_RATING_CLEARED\x10\x03*v\n" +
+	"\x11CarouselMediaType\x12#\n" +
+	"\x1fCAROUSEL_MEDIA_TYPE_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19CAROUSEL_MEDIA_TYPE_IMAGE\x10\x01\x12\x1d\n" +
+	"\x19CAROUSEL_MEDIA_TYPE_VIDEO\x10\x02*`\n" +
 	"\x11ConnectionAckType\x12#\n" +
 	"\x1fCONNECTION_ACK_TYPE_UNSPECIFIED\x10\x00\x12&\n" +
 	"\"CONNECTION_ACK_TYPE_CONNECTION_ACK\x10\x01*_\n" +
@@ -4674,8 +4980,8 @@ func file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescGZIP() []b
 	return file_events_external_channel_in_app_sdk_sdk_message_proto_rawDescData
 }
 
-var file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
-var file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
+var file_events_external_channel_in_app_sdk_sdk_message_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
+var file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_events_external_channel_in_app_sdk_sdk_message_proto_goTypes = []any{
 	(ResponseStatus)(0),                        // 0: yalo.external_channel.in_app.sdk.v2.ResponseStatus
 	(MessageRole)(0),                           // 1: yalo.external_channel.in_app.sdk.v2.MessageRole
@@ -4683,179 +4989,189 @@ var file_events_external_channel_in_app_sdk_sdk_message_proto_goTypes = []any{
 	(MessageStatus)(0),                         // 3: yalo.external_channel.in_app.sdk.v2.MessageStatus
 	(ButtonType)(0),                            // 4: yalo.external_channel.in_app.sdk.v2.ButtonType
 	(FeedbackRating)(0),                        // 5: yalo.external_channel.in_app.sdk.v2.FeedbackRating
-	(ConnectionAckType)(0),                     // 6: yalo.external_channel.in_app.sdk.v2.ConnectionAckType
-	(SdkMessageAckType)(0),                     // 7: yalo.external_channel.in_app.sdk.v2.SdkMessageAckType
-	(ProductMessageRequest_Orientation)(0),     // 8: yalo.external_channel.in_app.sdk.v2.ProductMessageRequest.Orientation
-	(*SdkMessage)(nil),                         // 9: yalo.external_channel.in_app.sdk.v2.SdkMessage
-	(*Button)(nil),                             // 10: yalo.external_channel.in_app.sdk.v2.Button
-	(*TextMessage)(nil),                        // 11: yalo.external_channel.in_app.sdk.v2.TextMessage
-	(*TextMessageRequest)(nil),                 // 12: yalo.external_channel.in_app.sdk.v2.TextMessageRequest
-	(*VoiceMessage)(nil),                       // 13: yalo.external_channel.in_app.sdk.v2.VoiceMessage
-	(*VoiceNoteMessageRequest)(nil),            // 14: yalo.external_channel.in_app.sdk.v2.VoiceNoteMessageRequest
-	(*ImageMessage)(nil),                       // 15: yalo.external_channel.in_app.sdk.v2.ImageMessage
-	(*ImageMessageRequest)(nil),                // 16: yalo.external_channel.in_app.sdk.v2.ImageMessageRequest
-	(*AttachmentMessage)(nil),                  // 17: yalo.external_channel.in_app.sdk.v2.AttachmentMessage
-	(*AttachmentMessageRequest)(nil),           // 18: yalo.external_channel.in_app.sdk.v2.AttachmentMessageRequest
-	(*VideoMessage)(nil),                       // 19: yalo.external_channel.in_app.sdk.v2.VideoMessage
-	(*VideoMessageRequest)(nil),                // 20: yalo.external_channel.in_app.sdk.v2.VideoMessageRequest
-	(*MessageReceiptRequest)(nil),              // 21: yalo.external_channel.in_app.sdk.v2.MessageReceiptRequest
-	(*AddToCartRequest)(nil),                   // 22: yalo.external_channel.in_app.sdk.v2.AddToCartRequest
-	(*AddToCartResponse)(nil),                  // 23: yalo.external_channel.in_app.sdk.v2.AddToCartResponse
-	(*RemoveFromCartRequest)(nil),              // 24: yalo.external_channel.in_app.sdk.v2.RemoveFromCartRequest
-	(*RemoveFromCartResponse)(nil),             // 25: yalo.external_channel.in_app.sdk.v2.RemoveFromCartResponse
-	(*ClearCartRequest)(nil),                   // 26: yalo.external_channel.in_app.sdk.v2.ClearCartRequest
-	(*ClearCartResponse)(nil),                  // 27: yalo.external_channel.in_app.sdk.v2.ClearCartResponse
-	(*UpdateCartProductRequest)(nil),           // 28: yalo.external_channel.in_app.sdk.v2.UpdateCartProductRequest
-	(*UpdateCartProductResponse)(nil),          // 29: yalo.external_channel.in_app.sdk.v2.UpdateCartProductResponse
-	(*PageInfo)(nil),                           // 30: yalo.external_channel.in_app.sdk.v2.PageInfo
-	(*GetCartRequest)(nil),                     // 31: yalo.external_channel.in_app.sdk.v2.GetCartRequest
-	(*GetCartResponse)(nil),                    // 32: yalo.external_channel.in_app.sdk.v2.GetCartResponse
-	(*GuidanceCardRequest)(nil),                // 33: yalo.external_channel.in_app.sdk.v2.GuidanceCardRequest
-	(*GuidanceCardResponse)(nil),               // 34: yalo.external_channel.in_app.sdk.v2.GuidanceCardResponse
-	(*MessageFeedbackRequest)(nil),             // 35: yalo.external_channel.in_app.sdk.v2.MessageFeedbackRequest
-	(*AddPromotionRequest)(nil),                // 36: yalo.external_channel.in_app.sdk.v2.AddPromotionRequest
-	(*AddPromotionResponse)(nil),               // 37: yalo.external_channel.in_app.sdk.v2.AddPromotionResponse
-	(*PromotionMessageRequest)(nil),            // 38: yalo.external_channel.in_app.sdk.v2.PromotionMessageRequest
-	(*PromotionMessageResponse)(nil),           // 39: yalo.external_channel.in_app.sdk.v2.PromotionMessageResponse
-	(*Product)(nil),                            // 40: yalo.external_channel.in_app.sdk.v2.Product
-	(*ProductMessageRequest)(nil),              // 41: yalo.external_channel.in_app.sdk.v2.ProductMessageRequest
-	(*ProductMessageResponse)(nil),             // 42: yalo.external_channel.in_app.sdk.v2.ProductMessageResponse
-	(*ProductConfirmationMessageRequest)(nil),  // 43: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageRequest
-	(*ProductConfirmationMessageResponse)(nil), // 44: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageResponse
-	(*ChatStatusRequest)(nil),                  // 45: yalo.external_channel.in_app.sdk.v2.ChatStatusRequest
-	(*ChatStatusResponse)(nil),                 // 46: yalo.external_channel.in_app.sdk.v2.ChatStatusResponse
-	(*CustomCommandRequest)(nil),               // 47: yalo.external_channel.in_app.sdk.v2.CustomCommandRequest
-	(*CustomCommandResponse)(nil),              // 48: yalo.external_channel.in_app.sdk.v2.CustomCommandResponse
-	(*AuthRequest)(nil),                        // 49: yalo.external_channel.in_app.sdk.v2.AuthRequest
-	(*RefreshTokenRequest)(nil),                // 50: yalo.external_channel.in_app.sdk.v2.RefreshTokenRequest
-	(*AuthResponse)(nil),                       // 51: yalo.external_channel.in_app.sdk.v2.AuthResponse
-	(*ConnectionAck)(nil),                      // 52: yalo.external_channel.in_app.sdk.v2.ConnectionAck
-	(*SdkMessageAck)(nil),                      // 53: yalo.external_channel.in_app.sdk.v2.SdkMessageAck
-	(*PollMessageItem)(nil),                    // 54: yalo.external_channel.in_app.sdk.v2.PollMessageItem
-	(*timestamppb.Timestamp)(nil),              // 55: google.protobuf.Timestamp
+	(CarouselMediaType)(0),                     // 6: yalo.external_channel.in_app.sdk.v2.CarouselMediaType
+	(ConnectionAckType)(0),                     // 7: yalo.external_channel.in_app.sdk.v2.ConnectionAckType
+	(SdkMessageAckType)(0),                     // 8: yalo.external_channel.in_app.sdk.v2.SdkMessageAckType
+	(ProductMessageRequest_Orientation)(0),     // 9: yalo.external_channel.in_app.sdk.v2.ProductMessageRequest.Orientation
+	(*SdkMessage)(nil),                         // 10: yalo.external_channel.in_app.sdk.v2.SdkMessage
+	(*Button)(nil),                             // 11: yalo.external_channel.in_app.sdk.v2.Button
+	(*TextMessage)(nil),                        // 12: yalo.external_channel.in_app.sdk.v2.TextMessage
+	(*TextMessageRequest)(nil),                 // 13: yalo.external_channel.in_app.sdk.v2.TextMessageRequest
+	(*VoiceMessage)(nil),                       // 14: yalo.external_channel.in_app.sdk.v2.VoiceMessage
+	(*VoiceNoteMessageRequest)(nil),            // 15: yalo.external_channel.in_app.sdk.v2.VoiceNoteMessageRequest
+	(*ImageMessage)(nil),                       // 16: yalo.external_channel.in_app.sdk.v2.ImageMessage
+	(*ImageMessageRequest)(nil),                // 17: yalo.external_channel.in_app.sdk.v2.ImageMessageRequest
+	(*AttachmentMessage)(nil),                  // 18: yalo.external_channel.in_app.sdk.v2.AttachmentMessage
+	(*AttachmentMessageRequest)(nil),           // 19: yalo.external_channel.in_app.sdk.v2.AttachmentMessageRequest
+	(*VideoMessage)(nil),                       // 20: yalo.external_channel.in_app.sdk.v2.VideoMessage
+	(*VideoMessageRequest)(nil),                // 21: yalo.external_channel.in_app.sdk.v2.VideoMessageRequest
+	(*MessageReceiptRequest)(nil),              // 22: yalo.external_channel.in_app.sdk.v2.MessageReceiptRequest
+	(*AddToCartRequest)(nil),                   // 23: yalo.external_channel.in_app.sdk.v2.AddToCartRequest
+	(*AddToCartResponse)(nil),                  // 24: yalo.external_channel.in_app.sdk.v2.AddToCartResponse
+	(*RemoveFromCartRequest)(nil),              // 25: yalo.external_channel.in_app.sdk.v2.RemoveFromCartRequest
+	(*RemoveFromCartResponse)(nil),             // 26: yalo.external_channel.in_app.sdk.v2.RemoveFromCartResponse
+	(*ClearCartRequest)(nil),                   // 27: yalo.external_channel.in_app.sdk.v2.ClearCartRequest
+	(*ClearCartResponse)(nil),                  // 28: yalo.external_channel.in_app.sdk.v2.ClearCartResponse
+	(*UpdateCartProductRequest)(nil),           // 29: yalo.external_channel.in_app.sdk.v2.UpdateCartProductRequest
+	(*UpdateCartProductResponse)(nil),          // 30: yalo.external_channel.in_app.sdk.v2.UpdateCartProductResponse
+	(*PageInfo)(nil),                           // 31: yalo.external_channel.in_app.sdk.v2.PageInfo
+	(*GetCartRequest)(nil),                     // 32: yalo.external_channel.in_app.sdk.v2.GetCartRequest
+	(*GetCartResponse)(nil),                    // 33: yalo.external_channel.in_app.sdk.v2.GetCartResponse
+	(*GuidanceCardRequest)(nil),                // 34: yalo.external_channel.in_app.sdk.v2.GuidanceCardRequest
+	(*GuidanceCardResponse)(nil),               // 35: yalo.external_channel.in_app.sdk.v2.GuidanceCardResponse
+	(*MessageFeedbackRequest)(nil),             // 36: yalo.external_channel.in_app.sdk.v2.MessageFeedbackRequest
+	(*AddPromotionRequest)(nil),                // 37: yalo.external_channel.in_app.sdk.v2.AddPromotionRequest
+	(*AddPromotionResponse)(nil),               // 38: yalo.external_channel.in_app.sdk.v2.AddPromotionResponse
+	(*PromotionMessageRequest)(nil),            // 39: yalo.external_channel.in_app.sdk.v2.PromotionMessageRequest
+	(*PromotionMessageResponse)(nil),           // 40: yalo.external_channel.in_app.sdk.v2.PromotionMessageResponse
+	(*Product)(nil),                            // 41: yalo.external_channel.in_app.sdk.v2.Product
+	(*ProductMessageRequest)(nil),              // 42: yalo.external_channel.in_app.sdk.v2.ProductMessageRequest
+	(*ProductMessageResponse)(nil),             // 43: yalo.external_channel.in_app.sdk.v2.ProductMessageResponse
+	(*ProductConfirmationMessageRequest)(nil),  // 44: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageRequest
+	(*ProductConfirmationMessageResponse)(nil), // 45: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageResponse
+	(*CarouselMedia)(nil),                      // 46: yalo.external_channel.in_app.sdk.v2.CarouselMedia
+	(*CarouselItem)(nil),                       // 47: yalo.external_channel.in_app.sdk.v2.CarouselItem
+	(*CarouselMessageRequest)(nil),             // 48: yalo.external_channel.in_app.sdk.v2.CarouselMessageRequest
+	(*ChatStatusRequest)(nil),                  // 49: yalo.external_channel.in_app.sdk.v2.ChatStatusRequest
+	(*ChatStatusResponse)(nil),                 // 50: yalo.external_channel.in_app.sdk.v2.ChatStatusResponse
+	(*CustomCommandRequest)(nil),               // 51: yalo.external_channel.in_app.sdk.v2.CustomCommandRequest
+	(*CustomCommandResponse)(nil),              // 52: yalo.external_channel.in_app.sdk.v2.CustomCommandResponse
+	(*AuthRequest)(nil),                        // 53: yalo.external_channel.in_app.sdk.v2.AuthRequest
+	(*RefreshTokenRequest)(nil),                // 54: yalo.external_channel.in_app.sdk.v2.RefreshTokenRequest
+	(*AuthResponse)(nil),                       // 55: yalo.external_channel.in_app.sdk.v2.AuthResponse
+	(*ConnectionAck)(nil),                      // 56: yalo.external_channel.in_app.sdk.v2.ConnectionAck
+	(*SdkMessageAck)(nil),                      // 57: yalo.external_channel.in_app.sdk.v2.SdkMessageAck
+	(*PollMessageItem)(nil),                    // 58: yalo.external_channel.in_app.sdk.v2.PollMessageItem
+	(*timestamppb.Timestamp)(nil),              // 59: google.protobuf.Timestamp
 }
 var file_events_external_channel_in_app_sdk_sdk_message_proto_depIdxs = []int32{
-	55,  // 0: yalo.external_channel.in_app.sdk.v2.SdkMessage.timestamp:type_name -> google.protobuf.Timestamp
-	12,  // 1: yalo.external_channel.in_app.sdk.v2.SdkMessage.text_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.TextMessageRequest
-	14,  // 2: yalo.external_channel.in_app.sdk.v2.SdkMessage.voice_note_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.VoiceNoteMessageRequest
-	16,  // 3: yalo.external_channel.in_app.sdk.v2.SdkMessage.image_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.ImageMessageRequest
-	21,  // 4: yalo.external_channel.in_app.sdk.v2.SdkMessage.message_receipt_request:type_name -> yalo.external_channel.in_app.sdk.v2.MessageReceiptRequest
-	18,  // 5: yalo.external_channel.in_app.sdk.v2.SdkMessage.attachment_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.AttachmentMessageRequest
-	20,  // 6: yalo.external_channel.in_app.sdk.v2.SdkMessage.video_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.VideoMessageRequest
-	22,  // 7: yalo.external_channel.in_app.sdk.v2.SdkMessage.add_to_cart_request:type_name -> yalo.external_channel.in_app.sdk.v2.AddToCartRequest
-	23,  // 8: yalo.external_channel.in_app.sdk.v2.SdkMessage.add_to_cart_response:type_name -> yalo.external_channel.in_app.sdk.v2.AddToCartResponse
-	24,  // 9: yalo.external_channel.in_app.sdk.v2.SdkMessage.remove_from_cart_request:type_name -> yalo.external_channel.in_app.sdk.v2.RemoveFromCartRequest
-	25,  // 10: yalo.external_channel.in_app.sdk.v2.SdkMessage.remove_from_cart_response:type_name -> yalo.external_channel.in_app.sdk.v2.RemoveFromCartResponse
-	26,  // 11: yalo.external_channel.in_app.sdk.v2.SdkMessage.clear_cart_request:type_name -> yalo.external_channel.in_app.sdk.v2.ClearCartRequest
-	27,  // 12: yalo.external_channel.in_app.sdk.v2.SdkMessage.clear_cart_response:type_name -> yalo.external_channel.in_app.sdk.v2.ClearCartResponse
-	36,  // 13: yalo.external_channel.in_app.sdk.v2.SdkMessage.add_promotion_request:type_name -> yalo.external_channel.in_app.sdk.v2.AddPromotionRequest
-	37,  // 14: yalo.external_channel.in_app.sdk.v2.SdkMessage.add_promotion_response:type_name -> yalo.external_channel.in_app.sdk.v2.AddPromotionResponse
-	28,  // 15: yalo.external_channel.in_app.sdk.v2.SdkMessage.update_cart_product_request:type_name -> yalo.external_channel.in_app.sdk.v2.UpdateCartProductRequest
-	29,  // 16: yalo.external_channel.in_app.sdk.v2.SdkMessage.update_cart_product_response:type_name -> yalo.external_channel.in_app.sdk.v2.UpdateCartProductResponse
-	31,  // 17: yalo.external_channel.in_app.sdk.v2.SdkMessage.get_cart_request:type_name -> yalo.external_channel.in_app.sdk.v2.GetCartRequest
-	32,  // 18: yalo.external_channel.in_app.sdk.v2.SdkMessage.get_cart_response:type_name -> yalo.external_channel.in_app.sdk.v2.GetCartResponse
-	38,  // 19: yalo.external_channel.in_app.sdk.v2.SdkMessage.promotion_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.PromotionMessageRequest
-	39,  // 20: yalo.external_channel.in_app.sdk.v2.SdkMessage.promotion_message_response:type_name -> yalo.external_channel.in_app.sdk.v2.PromotionMessageResponse
-	41,  // 21: yalo.external_channel.in_app.sdk.v2.SdkMessage.product_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.ProductMessageRequest
-	42,  // 22: yalo.external_channel.in_app.sdk.v2.SdkMessage.product_message_response:type_name -> yalo.external_channel.in_app.sdk.v2.ProductMessageResponse
-	45,  // 23: yalo.external_channel.in_app.sdk.v2.SdkMessage.chat_status_request:type_name -> yalo.external_channel.in_app.sdk.v2.ChatStatusRequest
-	46,  // 24: yalo.external_channel.in_app.sdk.v2.SdkMessage.chat_status_response:type_name -> yalo.external_channel.in_app.sdk.v2.ChatStatusResponse
-	47,  // 25: yalo.external_channel.in_app.sdk.v2.SdkMessage.custom_command_request:type_name -> yalo.external_channel.in_app.sdk.v2.CustomCommandRequest
-	48,  // 26: yalo.external_channel.in_app.sdk.v2.SdkMessage.custom_command_response:type_name -> yalo.external_channel.in_app.sdk.v2.CustomCommandResponse
-	43,  // 27: yalo.external_channel.in_app.sdk.v2.SdkMessage.product_confirmation_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageRequest
-	44,  // 28: yalo.external_channel.in_app.sdk.v2.SdkMessage.product_confirmation_message_response:type_name -> yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageResponse
-	33,  // 29: yalo.external_channel.in_app.sdk.v2.SdkMessage.guidance_card_request:type_name -> yalo.external_channel.in_app.sdk.v2.GuidanceCardRequest
-	34,  // 30: yalo.external_channel.in_app.sdk.v2.SdkMessage.guidance_card_response:type_name -> yalo.external_channel.in_app.sdk.v2.GuidanceCardResponse
-	35,  // 31: yalo.external_channel.in_app.sdk.v2.SdkMessage.message_feedback_request:type_name -> yalo.external_channel.in_app.sdk.v2.MessageFeedbackRequest
-	4,   // 32: yalo.external_channel.in_app.sdk.v2.Button.button_type:type_name -> yalo.external_channel.in_app.sdk.v2.ButtonType
-	55,  // 33: yalo.external_channel.in_app.sdk.v2.TextMessage.timestamp:type_name -> google.protobuf.Timestamp
-	3,   // 34: yalo.external_channel.in_app.sdk.v2.TextMessage.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
-	1,   // 35: yalo.external_channel.in_app.sdk.v2.TextMessage.role:type_name -> yalo.external_channel.in_app.sdk.v2.MessageRole
-	11,  // 36: yalo.external_channel.in_app.sdk.v2.TextMessageRequest.content:type_name -> yalo.external_channel.in_app.sdk.v2.TextMessage
-	55,  // 37: yalo.external_channel.in_app.sdk.v2.TextMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
-	10,  // 38: yalo.external_channel.in_app.sdk.v2.TextMessageRequest.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
-	55,  // 39: yalo.external_channel.in_app.sdk.v2.VoiceMessage.timestamp:type_name -> google.protobuf.Timestamp
-	3,   // 40: yalo.external_channel.in_app.sdk.v2.VoiceMessage.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
-	1,   // 41: yalo.external_channel.in_app.sdk.v2.VoiceMessage.role:type_name -> yalo.external_channel.in_app.sdk.v2.MessageRole
-	13,  // 42: yalo.external_channel.in_app.sdk.v2.VoiceNoteMessageRequest.content:type_name -> yalo.external_channel.in_app.sdk.v2.VoiceMessage
-	55,  // 43: yalo.external_channel.in_app.sdk.v2.VoiceNoteMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
-	10,  // 44: yalo.external_channel.in_app.sdk.v2.VoiceNoteMessageRequest.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
-	55,  // 45: yalo.external_channel.in_app.sdk.v2.ImageMessage.timestamp:type_name -> google.protobuf.Timestamp
-	3,   // 46: yalo.external_channel.in_app.sdk.v2.ImageMessage.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
-	1,   // 47: yalo.external_channel.in_app.sdk.v2.ImageMessage.role:type_name -> yalo.external_channel.in_app.sdk.v2.MessageRole
-	15,  // 48: yalo.external_channel.in_app.sdk.v2.ImageMessageRequest.content:type_name -> yalo.external_channel.in_app.sdk.v2.ImageMessage
-	55,  // 49: yalo.external_channel.in_app.sdk.v2.ImageMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
-	10,  // 50: yalo.external_channel.in_app.sdk.v2.ImageMessageRequest.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
-	55,  // 51: yalo.external_channel.in_app.sdk.v2.AttachmentMessage.timestamp:type_name -> google.protobuf.Timestamp
-	3,   // 52: yalo.external_channel.in_app.sdk.v2.AttachmentMessage.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
-	1,   // 53: yalo.external_channel.in_app.sdk.v2.AttachmentMessage.role:type_name -> yalo.external_channel.in_app.sdk.v2.MessageRole
-	17,  // 54: yalo.external_channel.in_app.sdk.v2.AttachmentMessageRequest.content:type_name -> yalo.external_channel.in_app.sdk.v2.AttachmentMessage
-	55,  // 55: yalo.external_channel.in_app.sdk.v2.AttachmentMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
-	10,  // 56: yalo.external_channel.in_app.sdk.v2.AttachmentMessageRequest.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
-	55,  // 57: yalo.external_channel.in_app.sdk.v2.VideoMessage.timestamp:type_name -> google.protobuf.Timestamp
-	3,   // 58: yalo.external_channel.in_app.sdk.v2.VideoMessage.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
-	1,   // 59: yalo.external_channel.in_app.sdk.v2.VideoMessage.role:type_name -> yalo.external_channel.in_app.sdk.v2.MessageRole
-	19,  // 60: yalo.external_channel.in_app.sdk.v2.VideoMessageRequest.content:type_name -> yalo.external_channel.in_app.sdk.v2.VideoMessage
-	55,  // 61: yalo.external_channel.in_app.sdk.v2.VideoMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
-	10,  // 62: yalo.external_channel.in_app.sdk.v2.VideoMessageRequest.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
-	3,   // 63: yalo.external_channel.in_app.sdk.v2.MessageReceiptRequest.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
-	55,  // 64: yalo.external_channel.in_app.sdk.v2.MessageReceiptRequest.timestamp:type_name -> google.protobuf.Timestamp
-	55,  // 65: yalo.external_channel.in_app.sdk.v2.AddToCartRequest.timestamp:type_name -> google.protobuf.Timestamp
-	2,   // 66: yalo.external_channel.in_app.sdk.v2.AddToCartRequest.unit_type:type_name -> yalo.external_channel.in_app.sdk.v2.UnitType
-	0,   // 67: yalo.external_channel.in_app.sdk.v2.AddToCartResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 68: yalo.external_channel.in_app.sdk.v2.AddToCartResponse.timestamp:type_name -> google.protobuf.Timestamp
-	55,  // 69: yalo.external_channel.in_app.sdk.v2.RemoveFromCartRequest.timestamp:type_name -> google.protobuf.Timestamp
-	2,   // 70: yalo.external_channel.in_app.sdk.v2.RemoveFromCartRequest.unit_type:type_name -> yalo.external_channel.in_app.sdk.v2.UnitType
-	0,   // 71: yalo.external_channel.in_app.sdk.v2.RemoveFromCartResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 72: yalo.external_channel.in_app.sdk.v2.RemoveFromCartResponse.timestamp:type_name -> google.protobuf.Timestamp
-	55,  // 73: yalo.external_channel.in_app.sdk.v2.ClearCartRequest.timestamp:type_name -> google.protobuf.Timestamp
-	0,   // 74: yalo.external_channel.in_app.sdk.v2.ClearCartResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 75: yalo.external_channel.in_app.sdk.v2.ClearCartResponse.timestamp:type_name -> google.protobuf.Timestamp
-	55,  // 76: yalo.external_channel.in_app.sdk.v2.UpdateCartProductRequest.timestamp:type_name -> google.protobuf.Timestamp
-	0,   // 77: yalo.external_channel.in_app.sdk.v2.UpdateCartProductResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 78: yalo.external_channel.in_app.sdk.v2.UpdateCartProductResponse.timestamp:type_name -> google.protobuf.Timestamp
-	55,  // 79: yalo.external_channel.in_app.sdk.v2.GetCartRequest.timestamp:type_name -> google.protobuf.Timestamp
-	0,   // 80: yalo.external_channel.in_app.sdk.v2.GetCartResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 81: yalo.external_channel.in_app.sdk.v2.GetCartResponse.timestamp:type_name -> google.protobuf.Timestamp
-	40,  // 82: yalo.external_channel.in_app.sdk.v2.GetCartResponse.products:type_name -> yalo.external_channel.in_app.sdk.v2.Product
-	30,  // 83: yalo.external_channel.in_app.sdk.v2.GetCartResponse.page_info:type_name -> yalo.external_channel.in_app.sdk.v2.PageInfo
-	55,  // 84: yalo.external_channel.in_app.sdk.v2.GuidanceCardRequest.timestamp:type_name -> google.protobuf.Timestamp
-	0,   // 85: yalo.external_channel.in_app.sdk.v2.GuidanceCardResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 86: yalo.external_channel.in_app.sdk.v2.GuidanceCardResponse.timestamp:type_name -> google.protobuf.Timestamp
-	5,   // 87: yalo.external_channel.in_app.sdk.v2.MessageFeedbackRequest.rating:type_name -> yalo.external_channel.in_app.sdk.v2.FeedbackRating
-	55,  // 88: yalo.external_channel.in_app.sdk.v2.MessageFeedbackRequest.timestamp:type_name -> google.protobuf.Timestamp
-	55,  // 89: yalo.external_channel.in_app.sdk.v2.AddPromotionRequest.timestamp:type_name -> google.protobuf.Timestamp
-	0,   // 90: yalo.external_channel.in_app.sdk.v2.AddPromotionResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 91: yalo.external_channel.in_app.sdk.v2.AddPromotionResponse.timestamp:type_name -> google.protobuf.Timestamp
-	55,  // 92: yalo.external_channel.in_app.sdk.v2.PromotionMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
-	0,   // 93: yalo.external_channel.in_app.sdk.v2.PromotionMessageResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 94: yalo.external_channel.in_app.sdk.v2.PromotionMessageResponse.timestamp:type_name -> google.protobuf.Timestamp
-	40,  // 95: yalo.external_channel.in_app.sdk.v2.ProductMessageRequest.products:type_name -> yalo.external_channel.in_app.sdk.v2.Product
-	8,   // 96: yalo.external_channel.in_app.sdk.v2.ProductMessageRequest.orientation:type_name -> yalo.external_channel.in_app.sdk.v2.ProductMessageRequest.Orientation
-	55,  // 97: yalo.external_channel.in_app.sdk.v2.ProductMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
-	0,   // 98: yalo.external_channel.in_app.sdk.v2.ProductMessageResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 99: yalo.external_channel.in_app.sdk.v2.ProductMessageResponse.timestamp:type_name -> google.protobuf.Timestamp
-	55,  // 100: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
-	10,  // 101: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageRequest.button:type_name -> yalo.external_channel.in_app.sdk.v2.Button
-	0,   // 102: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 103: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageResponse.timestamp:type_name -> google.protobuf.Timestamp
-	55,  // 104: yalo.external_channel.in_app.sdk.v2.ChatStatusRequest.timestamp:type_name -> google.protobuf.Timestamp
-	0,   // 105: yalo.external_channel.in_app.sdk.v2.ChatStatusResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 106: yalo.external_channel.in_app.sdk.v2.ChatStatusResponse.timestamp:type_name -> google.protobuf.Timestamp
-	55,  // 107: yalo.external_channel.in_app.sdk.v2.CustomCommandRequest.timestamp:type_name -> google.protobuf.Timestamp
-	0,   // 108: yalo.external_channel.in_app.sdk.v2.CustomCommandResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
-	55,  // 109: yalo.external_channel.in_app.sdk.v2.CustomCommandResponse.timestamp:type_name -> google.protobuf.Timestamp
-	6,   // 110: yalo.external_channel.in_app.sdk.v2.ConnectionAck.type:type_name -> yalo.external_channel.in_app.sdk.v2.ConnectionAckType
-	55,  // 111: yalo.external_channel.in_app.sdk.v2.ConnectionAck.timestamp:type_name -> google.protobuf.Timestamp
-	7,   // 112: yalo.external_channel.in_app.sdk.v2.SdkMessageAck.type:type_name -> yalo.external_channel.in_app.sdk.v2.SdkMessageAckType
-	55,  // 113: yalo.external_channel.in_app.sdk.v2.SdkMessageAck.timestamp:type_name -> google.protobuf.Timestamp
-	9,   // 114: yalo.external_channel.in_app.sdk.v2.PollMessageItem.message:type_name -> yalo.external_channel.in_app.sdk.v2.SdkMessage
-	55,  // 115: yalo.external_channel.in_app.sdk.v2.PollMessageItem.date:type_name -> google.protobuf.Timestamp
-	116, // [116:116] is the sub-list for method output_type
-	116, // [116:116] is the sub-list for method input_type
-	116, // [116:116] is the sub-list for extension type_name
-	116, // [116:116] is the sub-list for extension extendee
-	0,   // [0:116] is the sub-list for field type_name
+	59,  // 0: yalo.external_channel.in_app.sdk.v2.SdkMessage.timestamp:type_name -> google.protobuf.Timestamp
+	13,  // 1: yalo.external_channel.in_app.sdk.v2.SdkMessage.text_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.TextMessageRequest
+	15,  // 2: yalo.external_channel.in_app.sdk.v2.SdkMessage.voice_note_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.VoiceNoteMessageRequest
+	17,  // 3: yalo.external_channel.in_app.sdk.v2.SdkMessage.image_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.ImageMessageRequest
+	22,  // 4: yalo.external_channel.in_app.sdk.v2.SdkMessage.message_receipt_request:type_name -> yalo.external_channel.in_app.sdk.v2.MessageReceiptRequest
+	19,  // 5: yalo.external_channel.in_app.sdk.v2.SdkMessage.attachment_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.AttachmentMessageRequest
+	21,  // 6: yalo.external_channel.in_app.sdk.v2.SdkMessage.video_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.VideoMessageRequest
+	23,  // 7: yalo.external_channel.in_app.sdk.v2.SdkMessage.add_to_cart_request:type_name -> yalo.external_channel.in_app.sdk.v2.AddToCartRequest
+	24,  // 8: yalo.external_channel.in_app.sdk.v2.SdkMessage.add_to_cart_response:type_name -> yalo.external_channel.in_app.sdk.v2.AddToCartResponse
+	25,  // 9: yalo.external_channel.in_app.sdk.v2.SdkMessage.remove_from_cart_request:type_name -> yalo.external_channel.in_app.sdk.v2.RemoveFromCartRequest
+	26,  // 10: yalo.external_channel.in_app.sdk.v2.SdkMessage.remove_from_cart_response:type_name -> yalo.external_channel.in_app.sdk.v2.RemoveFromCartResponse
+	27,  // 11: yalo.external_channel.in_app.sdk.v2.SdkMessage.clear_cart_request:type_name -> yalo.external_channel.in_app.sdk.v2.ClearCartRequest
+	28,  // 12: yalo.external_channel.in_app.sdk.v2.SdkMessage.clear_cart_response:type_name -> yalo.external_channel.in_app.sdk.v2.ClearCartResponse
+	37,  // 13: yalo.external_channel.in_app.sdk.v2.SdkMessage.add_promotion_request:type_name -> yalo.external_channel.in_app.sdk.v2.AddPromotionRequest
+	38,  // 14: yalo.external_channel.in_app.sdk.v2.SdkMessage.add_promotion_response:type_name -> yalo.external_channel.in_app.sdk.v2.AddPromotionResponse
+	29,  // 15: yalo.external_channel.in_app.sdk.v2.SdkMessage.update_cart_product_request:type_name -> yalo.external_channel.in_app.sdk.v2.UpdateCartProductRequest
+	30,  // 16: yalo.external_channel.in_app.sdk.v2.SdkMessage.update_cart_product_response:type_name -> yalo.external_channel.in_app.sdk.v2.UpdateCartProductResponse
+	32,  // 17: yalo.external_channel.in_app.sdk.v2.SdkMessage.get_cart_request:type_name -> yalo.external_channel.in_app.sdk.v2.GetCartRequest
+	33,  // 18: yalo.external_channel.in_app.sdk.v2.SdkMessage.get_cart_response:type_name -> yalo.external_channel.in_app.sdk.v2.GetCartResponse
+	39,  // 19: yalo.external_channel.in_app.sdk.v2.SdkMessage.promotion_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.PromotionMessageRequest
+	40,  // 20: yalo.external_channel.in_app.sdk.v2.SdkMessage.promotion_message_response:type_name -> yalo.external_channel.in_app.sdk.v2.PromotionMessageResponse
+	42,  // 21: yalo.external_channel.in_app.sdk.v2.SdkMessage.product_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.ProductMessageRequest
+	43,  // 22: yalo.external_channel.in_app.sdk.v2.SdkMessage.product_message_response:type_name -> yalo.external_channel.in_app.sdk.v2.ProductMessageResponse
+	49,  // 23: yalo.external_channel.in_app.sdk.v2.SdkMessage.chat_status_request:type_name -> yalo.external_channel.in_app.sdk.v2.ChatStatusRequest
+	50,  // 24: yalo.external_channel.in_app.sdk.v2.SdkMessage.chat_status_response:type_name -> yalo.external_channel.in_app.sdk.v2.ChatStatusResponse
+	51,  // 25: yalo.external_channel.in_app.sdk.v2.SdkMessage.custom_command_request:type_name -> yalo.external_channel.in_app.sdk.v2.CustomCommandRequest
+	52,  // 26: yalo.external_channel.in_app.sdk.v2.SdkMessage.custom_command_response:type_name -> yalo.external_channel.in_app.sdk.v2.CustomCommandResponse
+	44,  // 27: yalo.external_channel.in_app.sdk.v2.SdkMessage.product_confirmation_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageRequest
+	45,  // 28: yalo.external_channel.in_app.sdk.v2.SdkMessage.product_confirmation_message_response:type_name -> yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageResponse
+	48,  // 29: yalo.external_channel.in_app.sdk.v2.SdkMessage.carousel_message_request:type_name -> yalo.external_channel.in_app.sdk.v2.CarouselMessageRequest
+	34,  // 30: yalo.external_channel.in_app.sdk.v2.SdkMessage.guidance_card_request:type_name -> yalo.external_channel.in_app.sdk.v2.GuidanceCardRequest
+	35,  // 31: yalo.external_channel.in_app.sdk.v2.SdkMessage.guidance_card_response:type_name -> yalo.external_channel.in_app.sdk.v2.GuidanceCardResponse
+	36,  // 32: yalo.external_channel.in_app.sdk.v2.SdkMessage.message_feedback_request:type_name -> yalo.external_channel.in_app.sdk.v2.MessageFeedbackRequest
+	4,   // 33: yalo.external_channel.in_app.sdk.v2.Button.button_type:type_name -> yalo.external_channel.in_app.sdk.v2.ButtonType
+	59,  // 34: yalo.external_channel.in_app.sdk.v2.TextMessage.timestamp:type_name -> google.protobuf.Timestamp
+	3,   // 35: yalo.external_channel.in_app.sdk.v2.TextMessage.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
+	1,   // 36: yalo.external_channel.in_app.sdk.v2.TextMessage.role:type_name -> yalo.external_channel.in_app.sdk.v2.MessageRole
+	12,  // 37: yalo.external_channel.in_app.sdk.v2.TextMessageRequest.content:type_name -> yalo.external_channel.in_app.sdk.v2.TextMessage
+	59,  // 38: yalo.external_channel.in_app.sdk.v2.TextMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
+	11,  // 39: yalo.external_channel.in_app.sdk.v2.TextMessageRequest.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
+	59,  // 40: yalo.external_channel.in_app.sdk.v2.VoiceMessage.timestamp:type_name -> google.protobuf.Timestamp
+	3,   // 41: yalo.external_channel.in_app.sdk.v2.VoiceMessage.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
+	1,   // 42: yalo.external_channel.in_app.sdk.v2.VoiceMessage.role:type_name -> yalo.external_channel.in_app.sdk.v2.MessageRole
+	14,  // 43: yalo.external_channel.in_app.sdk.v2.VoiceNoteMessageRequest.content:type_name -> yalo.external_channel.in_app.sdk.v2.VoiceMessage
+	59,  // 44: yalo.external_channel.in_app.sdk.v2.VoiceNoteMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
+	11,  // 45: yalo.external_channel.in_app.sdk.v2.VoiceNoteMessageRequest.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
+	59,  // 46: yalo.external_channel.in_app.sdk.v2.ImageMessage.timestamp:type_name -> google.protobuf.Timestamp
+	3,   // 47: yalo.external_channel.in_app.sdk.v2.ImageMessage.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
+	1,   // 48: yalo.external_channel.in_app.sdk.v2.ImageMessage.role:type_name -> yalo.external_channel.in_app.sdk.v2.MessageRole
+	16,  // 49: yalo.external_channel.in_app.sdk.v2.ImageMessageRequest.content:type_name -> yalo.external_channel.in_app.sdk.v2.ImageMessage
+	59,  // 50: yalo.external_channel.in_app.sdk.v2.ImageMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
+	11,  // 51: yalo.external_channel.in_app.sdk.v2.ImageMessageRequest.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
+	59,  // 52: yalo.external_channel.in_app.sdk.v2.AttachmentMessage.timestamp:type_name -> google.protobuf.Timestamp
+	3,   // 53: yalo.external_channel.in_app.sdk.v2.AttachmentMessage.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
+	1,   // 54: yalo.external_channel.in_app.sdk.v2.AttachmentMessage.role:type_name -> yalo.external_channel.in_app.sdk.v2.MessageRole
+	18,  // 55: yalo.external_channel.in_app.sdk.v2.AttachmentMessageRequest.content:type_name -> yalo.external_channel.in_app.sdk.v2.AttachmentMessage
+	59,  // 56: yalo.external_channel.in_app.sdk.v2.AttachmentMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
+	11,  // 57: yalo.external_channel.in_app.sdk.v2.AttachmentMessageRequest.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
+	59,  // 58: yalo.external_channel.in_app.sdk.v2.VideoMessage.timestamp:type_name -> google.protobuf.Timestamp
+	3,   // 59: yalo.external_channel.in_app.sdk.v2.VideoMessage.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
+	1,   // 60: yalo.external_channel.in_app.sdk.v2.VideoMessage.role:type_name -> yalo.external_channel.in_app.sdk.v2.MessageRole
+	20,  // 61: yalo.external_channel.in_app.sdk.v2.VideoMessageRequest.content:type_name -> yalo.external_channel.in_app.sdk.v2.VideoMessage
+	59,  // 62: yalo.external_channel.in_app.sdk.v2.VideoMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
+	11,  // 63: yalo.external_channel.in_app.sdk.v2.VideoMessageRequest.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
+	3,   // 64: yalo.external_channel.in_app.sdk.v2.MessageReceiptRequest.status:type_name -> yalo.external_channel.in_app.sdk.v2.MessageStatus
+	59,  // 65: yalo.external_channel.in_app.sdk.v2.MessageReceiptRequest.timestamp:type_name -> google.protobuf.Timestamp
+	59,  // 66: yalo.external_channel.in_app.sdk.v2.AddToCartRequest.timestamp:type_name -> google.protobuf.Timestamp
+	2,   // 67: yalo.external_channel.in_app.sdk.v2.AddToCartRequest.unit_type:type_name -> yalo.external_channel.in_app.sdk.v2.UnitType
+	0,   // 68: yalo.external_channel.in_app.sdk.v2.AddToCartResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 69: yalo.external_channel.in_app.sdk.v2.AddToCartResponse.timestamp:type_name -> google.protobuf.Timestamp
+	59,  // 70: yalo.external_channel.in_app.sdk.v2.RemoveFromCartRequest.timestamp:type_name -> google.protobuf.Timestamp
+	2,   // 71: yalo.external_channel.in_app.sdk.v2.RemoveFromCartRequest.unit_type:type_name -> yalo.external_channel.in_app.sdk.v2.UnitType
+	0,   // 72: yalo.external_channel.in_app.sdk.v2.RemoveFromCartResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 73: yalo.external_channel.in_app.sdk.v2.RemoveFromCartResponse.timestamp:type_name -> google.protobuf.Timestamp
+	59,  // 74: yalo.external_channel.in_app.sdk.v2.ClearCartRequest.timestamp:type_name -> google.protobuf.Timestamp
+	0,   // 75: yalo.external_channel.in_app.sdk.v2.ClearCartResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 76: yalo.external_channel.in_app.sdk.v2.ClearCartResponse.timestamp:type_name -> google.protobuf.Timestamp
+	59,  // 77: yalo.external_channel.in_app.sdk.v2.UpdateCartProductRequest.timestamp:type_name -> google.protobuf.Timestamp
+	0,   // 78: yalo.external_channel.in_app.sdk.v2.UpdateCartProductResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 79: yalo.external_channel.in_app.sdk.v2.UpdateCartProductResponse.timestamp:type_name -> google.protobuf.Timestamp
+	59,  // 80: yalo.external_channel.in_app.sdk.v2.GetCartRequest.timestamp:type_name -> google.protobuf.Timestamp
+	0,   // 81: yalo.external_channel.in_app.sdk.v2.GetCartResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 82: yalo.external_channel.in_app.sdk.v2.GetCartResponse.timestamp:type_name -> google.protobuf.Timestamp
+	41,  // 83: yalo.external_channel.in_app.sdk.v2.GetCartResponse.products:type_name -> yalo.external_channel.in_app.sdk.v2.Product
+	31,  // 84: yalo.external_channel.in_app.sdk.v2.GetCartResponse.page_info:type_name -> yalo.external_channel.in_app.sdk.v2.PageInfo
+	59,  // 85: yalo.external_channel.in_app.sdk.v2.GuidanceCardRequest.timestamp:type_name -> google.protobuf.Timestamp
+	0,   // 86: yalo.external_channel.in_app.sdk.v2.GuidanceCardResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 87: yalo.external_channel.in_app.sdk.v2.GuidanceCardResponse.timestamp:type_name -> google.protobuf.Timestamp
+	5,   // 88: yalo.external_channel.in_app.sdk.v2.MessageFeedbackRequest.rating:type_name -> yalo.external_channel.in_app.sdk.v2.FeedbackRating
+	59,  // 89: yalo.external_channel.in_app.sdk.v2.MessageFeedbackRequest.timestamp:type_name -> google.protobuf.Timestamp
+	59,  // 90: yalo.external_channel.in_app.sdk.v2.AddPromotionRequest.timestamp:type_name -> google.protobuf.Timestamp
+	0,   // 91: yalo.external_channel.in_app.sdk.v2.AddPromotionResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 92: yalo.external_channel.in_app.sdk.v2.AddPromotionResponse.timestamp:type_name -> google.protobuf.Timestamp
+	59,  // 93: yalo.external_channel.in_app.sdk.v2.PromotionMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
+	0,   // 94: yalo.external_channel.in_app.sdk.v2.PromotionMessageResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 95: yalo.external_channel.in_app.sdk.v2.PromotionMessageResponse.timestamp:type_name -> google.protobuf.Timestamp
+	41,  // 96: yalo.external_channel.in_app.sdk.v2.ProductMessageRequest.products:type_name -> yalo.external_channel.in_app.sdk.v2.Product
+	9,   // 97: yalo.external_channel.in_app.sdk.v2.ProductMessageRequest.orientation:type_name -> yalo.external_channel.in_app.sdk.v2.ProductMessageRequest.Orientation
+	59,  // 98: yalo.external_channel.in_app.sdk.v2.ProductMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
+	0,   // 99: yalo.external_channel.in_app.sdk.v2.ProductMessageResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 100: yalo.external_channel.in_app.sdk.v2.ProductMessageResponse.timestamp:type_name -> google.protobuf.Timestamp
+	59,  // 101: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
+	11,  // 102: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageRequest.button:type_name -> yalo.external_channel.in_app.sdk.v2.Button
+	0,   // 103: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 104: yalo.external_channel.in_app.sdk.v2.ProductConfirmationMessageResponse.timestamp:type_name -> google.protobuf.Timestamp
+	6,   // 105: yalo.external_channel.in_app.sdk.v2.CarouselMedia.type:type_name -> yalo.external_channel.in_app.sdk.v2.CarouselMediaType
+	46,  // 106: yalo.external_channel.in_app.sdk.v2.CarouselItem.media:type_name -> yalo.external_channel.in_app.sdk.v2.CarouselMedia
+	11,  // 107: yalo.external_channel.in_app.sdk.v2.CarouselItem.buttons:type_name -> yalo.external_channel.in_app.sdk.v2.Button
+	59,  // 108: yalo.external_channel.in_app.sdk.v2.CarouselMessageRequest.timestamp:type_name -> google.protobuf.Timestamp
+	47,  // 109: yalo.external_channel.in_app.sdk.v2.CarouselMessageRequest.items:type_name -> yalo.external_channel.in_app.sdk.v2.CarouselItem
+	59,  // 110: yalo.external_channel.in_app.sdk.v2.ChatStatusRequest.timestamp:type_name -> google.protobuf.Timestamp
+	0,   // 111: yalo.external_channel.in_app.sdk.v2.ChatStatusResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 112: yalo.external_channel.in_app.sdk.v2.ChatStatusResponse.timestamp:type_name -> google.protobuf.Timestamp
+	59,  // 113: yalo.external_channel.in_app.sdk.v2.CustomCommandRequest.timestamp:type_name -> google.protobuf.Timestamp
+	0,   // 114: yalo.external_channel.in_app.sdk.v2.CustomCommandResponse.status:type_name -> yalo.external_channel.in_app.sdk.v2.ResponseStatus
+	59,  // 115: yalo.external_channel.in_app.sdk.v2.CustomCommandResponse.timestamp:type_name -> google.protobuf.Timestamp
+	7,   // 116: yalo.external_channel.in_app.sdk.v2.ConnectionAck.type:type_name -> yalo.external_channel.in_app.sdk.v2.ConnectionAckType
+	59,  // 117: yalo.external_channel.in_app.sdk.v2.ConnectionAck.timestamp:type_name -> google.protobuf.Timestamp
+	8,   // 118: yalo.external_channel.in_app.sdk.v2.SdkMessageAck.type:type_name -> yalo.external_channel.in_app.sdk.v2.SdkMessageAckType
+	59,  // 119: yalo.external_channel.in_app.sdk.v2.SdkMessageAck.timestamp:type_name -> google.protobuf.Timestamp
+	10,  // 120: yalo.external_channel.in_app.sdk.v2.PollMessageItem.message:type_name -> yalo.external_channel.in_app.sdk.v2.SdkMessage
+	59,  // 121: yalo.external_channel.in_app.sdk.v2.PollMessageItem.date:type_name -> google.protobuf.Timestamp
+	122, // [122:122] is the sub-list for method output_type
+	122, // [122:122] is the sub-list for method input_type
+	122, // [122:122] is the sub-list for extension type_name
+	122, // [122:122] is the sub-list for extension extendee
+	0,   // [0:122] is the sub-list for field type_name
 }
 
 func init() { file_events_external_channel_in_app_sdk_sdk_message_proto_init() }
@@ -4892,6 +5208,7 @@ func file_events_external_channel_in_app_sdk_sdk_message_proto_init() {
 		(*SdkMessage_CustomCommandResponse)(nil),
 		(*SdkMessage_ProductConfirmationMessageRequest)(nil),
 		(*SdkMessage_ProductConfirmationMessageResponse)(nil),
+		(*SdkMessage_CarouselMessageRequest)(nil),
 		(*SdkMessage_GuidanceCardRequest)(nil),
 		(*SdkMessage_GuidanceCardResponse)(nil),
 		(*SdkMessage_MessageFeedbackRequest)(nil),
@@ -4912,13 +5229,15 @@ func file_events_external_channel_in_app_sdk_sdk_message_proto_init() {
 	file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[24].OneofWrappers = []any{}
 	file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[31].OneofWrappers = []any{}
 	file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[34].OneofWrappers = []any{}
+	file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[36].OneofWrappers = []any{}
+	file_events_external_channel_in_app_sdk_sdk_message_proto_msgTypes[38].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_events_external_channel_in_app_sdk_sdk_message_proto_rawDesc), len(file_events_external_channel_in_app_sdk_sdk_message_proto_rawDesc)),
-			NumEnums:      9,
-			NumMessages:   46,
+			NumEnums:      10,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -277,6 +277,45 @@ package nonisolated enum Yalo_ExternalChannel_InApp_Sdk_V2_FeedbackRating: Swift
 
 }
 
+/// CarouselMediaType tells the client how to render a carousel card's media.
+package nonisolated enum Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMediaType: SwiftProtobuf.Enum, Swift.CaseIterable {
+  package typealias RawValue = Int
+  case unspecified // = 0
+  case image // = 1
+  case video // = 2
+  case UNRECOGNIZED(Int)
+
+  package init() {
+    self = .unspecified
+  }
+
+  package init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .image
+    case 2: self = .video
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  package var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .image: return 1
+    case .video: return 2
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  package static let allCases: [Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMediaType] = [
+    .unspecified,
+    .image,
+    .video,
+  ]
+
+}
+
 /// ConnectionAckType discriminates the variants of a ConnectionAck frame.
 package nonisolated enum Yalo_ExternalChannel_InApp_Sdk_V2_ConnectionAckType: SwiftProtobuf.Enum, Swift.CaseIterable {
   package typealias RawValue = Int
@@ -601,6 +640,14 @@ package nonisolated struct Yalo_ExternalChannel_InApp_Sdk_V2_SdkMessage: @unchec
     set {_uniqueStorage()._payload = .productConfirmationMessageResponse(newValue)}
   }
 
+  package var carouselMessageRequest: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMessageRequest {
+    get {
+      if case .carouselMessageRequest(let v)? = _storage._payload {return v}
+      return Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMessageRequest()
+    }
+    set {_uniqueStorage()._payload = .carouselMessageRequest(newValue)}
+  }
+
   /// Client → channel
   package var guidanceCardRequest: Yalo_ExternalChannel_InApp_Sdk_V2_GuidanceCardRequest {
     get {
@@ -659,6 +706,7 @@ package nonisolated struct Yalo_ExternalChannel_InApp_Sdk_V2_SdkMessage: @unchec
     case customCommandResponse(Yalo_ExternalChannel_InApp_Sdk_V2_CustomCommandResponse)
     case productConfirmationMessageRequest(Yalo_ExternalChannel_InApp_Sdk_V2_ProductConfirmationMessageRequest)
     case productConfirmationMessageResponse(Yalo_ExternalChannel_InApp_Sdk_V2_ProductConfirmationMessageResponse)
+    case carouselMessageRequest(Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMessageRequest)
     /// Client → channel
     case guidanceCardRequest(Yalo_ExternalChannel_InApp_Sdk_V2_GuidanceCardRequest)
     case guidanceCardResponse(Yalo_ExternalChannel_InApp_Sdk_V2_GuidanceCardResponse)
@@ -2049,6 +2097,130 @@ package nonisolated struct Yalo_ExternalChannel_InApp_Sdk_V2_ProductConfirmation
   fileprivate var _timestamp: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
 }
 
+/// CarouselMedia is the image or video shown at the top of a carousel card.
+/// width_pixels and height_pixels let the client size the card before the
+/// media loads. They are absent when the source does not know them.
+package nonisolated struct Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMedia: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  package var type: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMediaType = .unspecified
+
+  package var url: String = String()
+
+  package var widthPixels: Int32 {
+    get {_widthPixels ?? 0}
+    set {_widthPixels = newValue}
+  }
+  /// Returns true if `widthPixels` has been explicitly set.
+  package var hasWidthPixels: Bool {self._widthPixels != nil}
+  /// Clears the value of `widthPixels`. Subsequent reads from it will return its default value.
+  package mutating func clearWidthPixels() {self._widthPixels = nil}
+
+  package var heightPixels: Int32 {
+    get {_heightPixels ?? 0}
+    set {_heightPixels = newValue}
+  }
+  /// Returns true if `heightPixels` has been explicitly set.
+  package var hasHeightPixels: Bool {self._heightPixels != nil}
+  /// Clears the value of `heightPixels`. Subsequent reads from it will return its default value.
+  package mutating func clearHeightPixels() {self._heightPixels = nil}
+
+  package var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  package init() {}
+
+  fileprivate var _widthPixels: Int32? = nil
+  fileprivate var _heightPixels: Int32? = nil
+}
+
+/// CarouselItem is a single card inside a carousel.
+package nonisolated struct Yalo_ExternalChannel_InApp_Sdk_V2_CarouselItem: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  package var title: String = String()
+
+  /// Absent when the card has no media.
+  package var media: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMedia {
+    get {_media ?? Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMedia()}
+    set {_media = newValue}
+  }
+  /// Returns true if `media` has been explicitly set.
+  package var hasMedia: Bool {self._media != nil}
+  /// Clears the value of `media`. Subsequent reads from it will return its default value.
+  package mutating func clearMedia() {self._media = nil}
+
+  package var buttons: [Yalo_ExternalChannel_InApp_Sdk_V2_Button] = []
+
+  package var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  package init() {}
+
+  fileprivate var _media: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMedia? = nil
+}
+
+/// CarouselMessageRequest delivers a horizontal list of cards, each with its
+/// own media, title and buttons. It maps a yalo-message ListContent of type
+/// CAROUSEL: title becomes header, caption becomes body and footer stays footer.
+package nonisolated struct Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMessageRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  package var timestamp: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {_timestamp ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_timestamp = newValue}
+  }
+  /// Returns true if `timestamp` has been explicitly set.
+  package var hasTimestamp: Bool {self._timestamp != nil}
+  /// Clears the value of `timestamp`. Subsequent reads from it will return its default value.
+  package mutating func clearTimestamp() {self._timestamp = nil}
+
+  package var items: [Yalo_ExternalChannel_InApp_Sdk_V2_CarouselItem] = []
+
+  /// Structural text rendered above the cards.
+  package var header: String {
+    get {_header ?? String()}
+    set {_header = newValue}
+  }
+  /// Returns true if `header` has been explicitly set.
+  package var hasHeader: Bool {self._header != nil}
+  /// Clears the value of `header`. Subsequent reads from it will return its default value.
+  package mutating func clearHeader() {self._header = nil}
+
+  /// Text rendered between the header and the cards.
+  package var body: String {
+    get {_body ?? String()}
+    set {_body = newValue}
+  }
+  /// Returns true if `body` has been explicitly set.
+  package var hasBody: Bool {self._body != nil}
+  /// Clears the value of `body`. Subsequent reads from it will return its default value.
+  package mutating func clearBody() {self._body = nil}
+
+  /// Structural text rendered below the cards.
+  package var footer: String {
+    get {_footer ?? String()}
+    set {_footer = newValue}
+  }
+  /// Returns true if `footer` has been explicitly set.
+  package var hasFooter: Bool {self._footer != nil}
+  /// Clears the value of `footer`. Subsequent reads from it will return its default value.
+  package mutating func clearFooter() {self._footer = nil}
+
+  package var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  package init() {}
+
+  fileprivate var _timestamp: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _header: String? = nil
+  fileprivate var _body: String? = nil
+  fileprivate var _footer: String? = nil
+}
+
 /// ChatStatusRequest pushes a custom status string to display in the chat UI.
 package nonisolated struct Yalo_ExternalChannel_InApp_Sdk_V2_ChatStatusRequest: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
@@ -2337,6 +2509,10 @@ nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_FeedbackRating: SwiftPro
   package static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0FEEDBACK_RATING_UNSPECIFIED\0\u{1}FEEDBACK_RATING_THUMBS_UP\0\u{1}FEEDBACK_RATING_THUMBS_DOWN\0\u{1}FEEDBACK_RATING_CLEARED\0")
 }
 
+nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMediaType: SwiftProtobuf._ProtoNameProviding {
+  package static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CAROUSEL_MEDIA_TYPE_UNSPECIFIED\0\u{1}CAROUSEL_MEDIA_TYPE_IMAGE\0\u{1}CAROUSEL_MEDIA_TYPE_VIDEO\0")
+}
+
 nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_ConnectionAckType: SwiftProtobuf._ProtoNameProviding {
   package static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CONNECTION_ACK_TYPE_UNSPECIFIED\0\u{1}CONNECTION_ACK_TYPE_CONNECTION_ACK\0")
 }
@@ -2347,7 +2523,7 @@ nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_SdkMessageAckType: Swift
 
 nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_SdkMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   package static let protoMessageName: String = _protobuf_package + ".SdkMessage"
-  package static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}correlation_id\0\u{1}timestamp\0\u{4}\u{8}text_message_request\0\u{4}\u{2}voice_note_message_request\0\u{4}\u{2}image_message_request\0\u{4}\u{2}message_receipt_request\0\u{4}\u{2}attachment_message_request\0\u{4}\u{2}add_to_cart_request\0\u{3}add_to_cart_response\0\u{3}remove_from_cart_request\0\u{3}remove_from_cart_response\0\u{3}clear_cart_request\0\u{3}clear_cart_response\0\u{3}guidance_card_request\0\u{3}guidance_card_response\0\u{3}add_promotion_request\0\u{3}add_promotion_response\0\u{3}promotion_message_request\0\u{3}promotion_message_response\0\u{3}product_message_request\0\u{3}product_message_response\0\u{3}chat_status_request\0\u{3}chat_status_response\0\u{3}custom_command_request\0\u{3}custom_command_response\0\u{3}video_message_request\0\u{4}\u{8}update_cart_product_request\0\u{3}update_cart_product_response\0\u{3}product_confirmation_message_request\0\u{3}product_confirmation_message_response\0\u{3}get_cart_request\0\u{3}get_cart_response\0\u{3}message_feedback_request\0")
+  package static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}correlation_id\0\u{1}timestamp\0\u{4}\u{8}text_message_request\0\u{4}\u{2}voice_note_message_request\0\u{4}\u{2}image_message_request\0\u{4}\u{2}message_receipt_request\0\u{4}\u{2}attachment_message_request\0\u{4}\u{2}add_to_cart_request\0\u{3}add_to_cart_response\0\u{3}remove_from_cart_request\0\u{3}remove_from_cart_response\0\u{3}clear_cart_request\0\u{3}clear_cart_response\0\u{3}guidance_card_request\0\u{3}guidance_card_response\0\u{3}add_promotion_request\0\u{3}add_promotion_response\0\u{3}promotion_message_request\0\u{3}promotion_message_response\0\u{3}product_message_request\0\u{3}product_message_response\0\u{3}chat_status_request\0\u{3}chat_status_response\0\u{3}custom_command_request\0\u{3}custom_command_response\0\u{3}video_message_request\0\u{4}\u{8}update_cart_product_request\0\u{3}update_cart_product_response\0\u{3}product_confirmation_message_request\0\u{3}product_confirmation_message_response\0\u{3}get_cart_request\0\u{3}get_cart_response\0\u{3}message_feedback_request\0\u{3}carousel_message_request\0")
 
   fileprivate class _StorageClass {
     var _correlationID: String = String()
@@ -2789,6 +2965,19 @@ nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_SdkMessage: SwiftProtobu
             _storage._payload = .messageFeedbackRequest(v)
           }
         }()
+        case 53: try {
+          var v: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMessageRequest?
+          var hadOneofValue = false
+          if let current = _storage._payload {
+            hadOneofValue = true
+            if case .carouselMessageRequest(let m) = current {v = m}
+          }
+          try decoder.decodeSingularMessageField(value: &v)
+          if let v = v {
+            if hadOneofValue {try decoder.handleConflictingOneOf()}
+            _storage._payload = .carouselMessageRequest(v)
+          }
+        }()
         default: break
         }
       }
@@ -2931,6 +3120,10 @@ nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_SdkMessage: SwiftProtobu
       case .messageFeedbackRequest?: try {
         guard case .messageFeedbackRequest(let v)? = _storage._payload else { preconditionFailure() }
         try visitor.visitSingularMessageField(value: v, fieldNumber: 52)
+      }()
+      case .carouselMessageRequest?: try {
+        guard case .carouselMessageRequest(let v)? = _storage._payload else { preconditionFailure() }
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 53)
       }()
       case nil: break
       }
@@ -4744,6 +4937,153 @@ nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_ProductConfirmationMessa
   package static func ==(lhs: Yalo_ExternalChannel_InApp_Sdk_V2_ProductConfirmationMessageResponse, rhs: Yalo_ExternalChannel_InApp_Sdk_V2_ProductConfirmationMessageResponse) -> Bool {
     if lhs.status != rhs.status {return false}
     if lhs._timestamp != rhs._timestamp {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMedia: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  package static let protoMessageName: String = _protobuf_package + ".CarouselMedia"
+  package static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}type\0\u{1}url\0\u{3}width_pixels\0\u{3}height_pixels\0")
+
+  package mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.type) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.url) }()
+      case 3: try { try decoder.decodeSingularInt32Field(value: &self._widthPixels) }()
+      case 4: try { try decoder.decodeSingularInt32Field(value: &self._heightPixels) }()
+      default: break
+      }
+    }
+  }
+
+  package func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if self.type != .unspecified {
+      try visitor.visitSingularEnumField(value: self.type, fieldNumber: 1)
+    }
+    if !self.url.isEmpty {
+      try visitor.visitSingularStringField(value: self.url, fieldNumber: 2)
+    }
+    try { if let v = self._widthPixels {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._heightPixels {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  package static func ==(lhs: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMedia, rhs: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMedia) -> Bool {
+    if lhs.type != rhs.type {return false}
+    if lhs.url != rhs.url {return false}
+    if lhs._widthPixels != rhs._widthPixels {return false}
+    if lhs._heightPixels != rhs._heightPixels {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_CarouselItem: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  package static let protoMessageName: String = _protobuf_package + ".CarouselItem"
+  package static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}title\0\u{1}media\0\u{1}buttons\0")
+
+  package mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.title) }()
+      case 2: try { try decoder.decodeSingularMessageField(value: &self._media) }()
+      case 3: try { try decoder.decodeRepeatedMessageField(value: &self.buttons) }()
+      default: break
+      }
+    }
+  }
+
+  package func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.title.isEmpty {
+      try visitor.visitSingularStringField(value: self.title, fieldNumber: 1)
+    }
+    try { if let v = self._media {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    } }()
+    if !self.buttons.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.buttons, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  package static func ==(lhs: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselItem, rhs: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselItem) -> Bool {
+    if lhs.title != rhs.title {return false}
+    if lhs._media != rhs._media {return false}
+    if lhs.buttons != rhs.buttons {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMessageRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  package static let protoMessageName: String = _protobuf_package + ".CarouselMessageRequest"
+  package static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}timestamp\0\u{1}items\0\u{1}header\0\u{1}body\0\u{1}footer\0")
+
+  package mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._timestamp) }()
+      case 2: try { try decoder.decodeRepeatedMessageField(value: &self.items) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._header) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._body) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._footer) }()
+      default: break
+      }
+    }
+  }
+
+  package func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._timestamp {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    if !self.items.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.items, fieldNumber: 2)
+    }
+    try { if let v = self._header {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._body {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._footer {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  package static func ==(lhs: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMessageRequest, rhs: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMessageRequest) -> Bool {
+    if lhs._timestamp != rhs._timestamp {return false}
+    if lhs.items != rhs.items {return false}
+    if lhs._header != rhs._header {return false}
+    if lhs._body != rhs._body {return false}
+    if lhs._footer != rhs._footer {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
