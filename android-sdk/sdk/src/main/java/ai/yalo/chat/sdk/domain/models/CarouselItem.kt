@@ -45,3 +45,33 @@ internal val List<CarouselItem>.mediaAspectRatio: Float
         }
         return 1f
     }
+
+/**
+ * Whether the carousel can be drawn: it has cards and every one of them has
+ * media. Cards are built around their media, so a carousel missing any is
+ * shown as a message the SDK cannot draw instead.
+ */
+internal val List<CarouselItem>.isDrawable: Boolean
+    get() = isNotEmpty() && all { item -> item.media != null }
+
+/**
+ * How much of each card is drawn, the same limits WhatsApp sets on its
+ * interactive media carousels, so the cards keep a steady height. Text and
+ * buttons past them are cut when drawn; what is stored stays whole. The number
+ * of cards has no limit, since the channel decides how many there are.
+ */
+internal object CarouselLimits {
+    const val MAX_BUTTONS: Int = 2
+    const val MAX_TITLE_CHARACTERS: Int = 160
+    const val MAX_TITLE_LINES: Int = 3
+    const val MAX_BUTTON_CHARACTERS: Int = 20
+    const val MAX_BODY_CHARACTERS: Int = 1024
+}
+
+/** This text cut to at most [max] characters, ending in an ellipsis when cut. */
+internal fun String.limitedTo(max: Int): String =
+    if (length <= max) {
+        this
+    } else {
+        take(max - 1) + "\u2026"
+    }

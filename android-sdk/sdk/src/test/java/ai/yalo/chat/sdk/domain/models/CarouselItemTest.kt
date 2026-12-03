@@ -31,4 +31,19 @@ class CarouselItemTest {
         assertEquals(CarouselMediaType.Video, CarouselMediaType.of("video"))
         assertEquals(null, CarouselMediaType.of("hologram"))
     }
+
+    @Test
+    fun drawsACarouselOnlyWhenEveryCardHasMedia() {
+        val withMedia = CarouselItem(media = CarouselMedia(CarouselMediaType.Image, "a"))
+
+        assertEquals(true, listOf(withMedia, withMedia).isDrawable)
+        assertEquals(false, listOf(withMedia, CarouselItem(title = "No media")).isDrawable)
+        assertEquals(false, emptyList<CarouselItem>().isDrawable)
+    }
+
+    @Test
+    fun cutsTextLongerThanItsLimitWithAnEllipsis() {
+        assertEquals("short", "short".limitedTo(5))
+        assertEquals("shor\u2026", "shorter".limitedTo(5))
+    }
 }

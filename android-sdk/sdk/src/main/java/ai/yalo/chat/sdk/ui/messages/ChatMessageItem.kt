@@ -26,8 +26,10 @@ import ai.yalo.chat.sdk.domain.models.MessageRole
 import ai.yalo.chat.sdk.domain.models.MessageType
 import ai.yalo.chat.sdk.domain.models.actions
 import ai.yalo.chat.sdk.domain.models.CarouselMedia
+import ai.yalo.chat.sdk.domain.models.isDrawable
 import ai.yalo.chat.sdk.ui.carousel.CarouselMediaPreview
 import ai.yalo.chat.sdk.ui.carousel.CarouselMessageBody
+import ai.yalo.chat.sdk.ui.carousel.hasCarouselBubble
 import ai.yalo.chat.sdk.ui.theme.currentChatTheme
 import ai.yalo.chat.sdk.ui.videos.VideoPreview
 import androidx.compose.foundation.BorderStroke
@@ -263,20 +265,9 @@ private fun AgentMessage(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = if (isWelcome) Alignment.CenterHorizontally else Alignment.Start,
         ) {
-            // A carousel's cards are its bubbles, so it is drawn without one.
-            if (message.type == MessageType.Carousel) {
-                CarouselMessageBody(
-                    message = message,
-                    loadMedia = loadCarouselMedia,
-                    onButtonClick = { index, button -> onCarouselButton(message, index, button) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(CHAT_AGENT_MESSAGE_TAG),
-                )
-                if (showTimestamp) {
-                    MessageTimestamp(message = message)
-                }
-            } else {
+            val carousel = message.type == MessageType.Carousel && message.carousel.isDrawable
+            // A carousel keeps its header and body in the bubble and its cards below it.
+            if (!carousel || message.hasCarouselBubble) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = if (isWelcome) Arrangement.Center else Arrangement.Start,
@@ -317,6 +308,17 @@ private fun AgentMessage(
                             }
                         }
                     }
+                }
+            }
+            if (carousel) {
+                CarouselMessageBody(
+                    message = message,
+                    loadMedia = loadCarouselMedia,
+                    onButtonClick = { index, button -> onCarouselButton(message, index, button) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (!message.hasCarouselBubble && showTimestamp) {
+                    MessageTimestamp(message = message)
                 }
             }
             if (!buttonsInside && actions.isNotEmpty()) {
