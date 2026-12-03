@@ -16,6 +16,7 @@ Every value defaults to a system color, so a chat dropped into an app already fo
   - [Quick replies](#quick-replies)
   - [Shapes](#shapes)
   - [Message buttons](#message-buttons)
+  - [Carousels](#carousels)
 - [Light and dark](#light-and-dark)
 - [Full theming example](#full-theming-example)
 
@@ -144,6 +145,14 @@ These paint the buttons stacked under a message, both the ones that answer the c
 - **`onSelectedPostbackBackground`** (`Color`): Color of the text on the button the person tapped last. Defaults to the system label color.
 - **`selectedPostbackBorderColor`** (`Color?`): Color of the line around the button the person tapped last. Defaults to `nil`, which keeps `postbackBorderColor`.
 - **`postbackShape`** (`ChatShape`): Shape of a button. Defaults to every corner rounded by 8 points. `.capsule` gives pill shaped buttons.
+
+### Carousels
+
+These paint the cards of a carousel message. The buttons on a card use the [message buttons](#message-buttons) values.
+
+- **`carouselCardBackground`** (`Color`): Background of a card. Defaults to the system background color.
+- **`onCarouselCardBackground`** (`Color`): Color of the title on a card. Defaults to the system label color.
+- **`carouselCardBorderColor`** (`Color`): Color of the line around a card. Defaults to the system separator color.
 
 ## Light and dark
 

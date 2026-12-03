@@ -22,6 +22,7 @@ struct ChatMessageList: View {
     var avatar: AnyView?
     var onTapButton: (MessageButton) -> Void = { _ in }
     var onTapAction: (ChatMessage, MessageButton) -> Void = { _, _ in }
+    var onTapCarouselButton: (ChatMessage, Int, MessageButton) -> Void = { _, _, _ in }
     var playback: VoicePlayback?
     var onToggleVoiceMessage: (ChatMessage) -> Void = { _ in }
     var cachedImage: (ChatMessage) -> UIImage? = { _ in nil }
@@ -106,7 +107,7 @@ struct ChatMessageList: View {
     }
 
     /// A carousel: its header and body in a bubble when it has them, then its
-    /// cards, then its footer. Its buttons say their text back like quick replies.
+    /// cards, then its footer. A tapped card button stays selected, like a postback.
     private func carousel(_ message: ChatMessage, tail: CGSize?, timestamp: Date?) -> some View {
         let hasBubble: Bool = message.header != nil || !message.content.isEmpty
         return VStack(alignment: .leading, spacing: 8) {
@@ -117,7 +118,7 @@ struct ChatMessageList: View {
                             .font(theme.font(.headline))
                     }
                     if !message.content.isEmpty {
-                        Text(markdown(message.content, theme: theme))
+                        Text(markdown(message.shownCarouselBody, theme: theme))
                     }
                 }
                 .foregroundStyle(theme.onAssistantMessageBackground)
@@ -125,8 +126,10 @@ struct ChatMessageList: View {
                     EmptyView()
                 }
             }
-            if !message.carousel.isEmpty {
-                CarouselMessage(message: message, loadImage: loadImage, loadVideo: loadVideo, onTap: onTapButton)
+            if message.isCompleteCarousel {
+                CarouselMessage(message: message, loadImage: loadImage, loadVideo: loadVideo) { card, button in
+                    onTapCarouselButton(message, card, button)
+                }
             }
             if let footer = message.footer {
                 Text(verbatim: footer)
@@ -208,6 +211,13 @@ struct ChatMessageList: View {
                                         .accessibilityIdentifier("yalo-chat-agent-message")
                                         .padding(.trailing, isWelcome ? 0 : 48)
                                         .frame(maxWidth: .infinity, alignment: isWelcome ? .center : .leading)
+                                    case (.agent, .carousel, _) where !message.isCompleteCarousel:
+                                        UnsupportedMessage()
+                                            .assistantMessageBox(theme, tail: tail, timestamp: timestamp) {
+                                                EmptyView()
+                                            }
+                                            .accessibilityIdentifier("yalo-chat-agent-message")
+                                            .frame(maxWidth: .infinity, alignment: .leading)
                                     case (.agent, .carousel, _):
                                         carousel(message, tail: tail, timestamp: timestamp)
                                     case (.user, _, let note?):

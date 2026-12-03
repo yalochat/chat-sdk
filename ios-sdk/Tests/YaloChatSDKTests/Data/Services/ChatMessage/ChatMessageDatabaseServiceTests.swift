@@ -404,6 +404,31 @@ struct ChatMessageDatabaseServiceTests {
         #expect(try await service.messages(sessionId: "session-1", limit: 10).first?.buttons == [])
     }
 
+    @Test func replacesTheCarouselOfAMessage() async throws {
+        let card: CarouselItem = CarouselItem(
+            title: "Cola",
+            media: CarouselMedia(kind: .image, url: "https://example.com/cola.jpg"),
+            buttons: [MessageButton(text: "Add to cart", kind: .postback)]
+        )
+        let offering: ChatMessage = ChatMessage(
+            role: .agent,
+            type: .carousel,
+            timestamp: Date(timeIntervalSince1970: 1_000),
+            wiId: "wi-1",
+            carousel: [card, card]
+        )
+        let stored: ChatMessage = try await service.insert(offering, sessionId: "session-1")
+        let id: Int64 = try #require(stored.id)
+        var picked: [CarouselItem] = [card, card]
+        picked[1].buttons[0].selected = true
+
+        try await service.setCarousel(picked, id: id)
+        #expect(try await service.messages(sessionId: "session-1", limit: 10).first?.carousel == picked)
+
+        try await service.setCarousel([], id: id)
+        #expect(try await service.messages(sessionId: "session-1", limit: 10).first?.carousel == [])
+    }
+
     @Test func messagesAreLastStoredFirstAndLimited() async throws {
         _ = try await service.insert(message("question", at: 2_400), sessionId: "session-1")
         // The server rounds down to the second, so a reply can carry an earlier time.

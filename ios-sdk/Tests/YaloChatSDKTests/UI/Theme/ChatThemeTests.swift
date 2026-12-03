@@ -39,6 +39,26 @@ struct ChatThemeTests {
         #expect(ChatTheme(userAvatarBackground: .indigo) != theme)
     }
 
+    @Test func carouselColorsFollowTheSystemColorsByDefault() {
+        let theme: ChatTheme = ChatTheme()
+
+        #expect(theme.carouselCardBackground == Color(.systemBackground))
+        #expect(theme.onCarouselCardBackground == Color(.label))
+        #expect(theme.carouselCardBorderColor == Color(.separator))
+    }
+
+    @Test func carouselColorsCanBeOverridden() {
+        let theme: ChatTheme = ChatTheme(
+            carouselCardBackground: .black,
+            onCarouselCardBackground: .white,
+            carouselCardBorderColor: .gray
+        )
+
+        #expect(theme.carouselCardBackground == .black)
+        #expect(theme.onCarouselCardBackground == .white)
+        #expect(theme.carouselCardBorderColor == .gray)
+    }
+
     @Test func textUsesTheSystemFontWhenNoFamilyIsSet() {
         #expect(ChatTheme().font(.body) == .body)
         #expect(ChatTheme().font(.caption) == .caption)

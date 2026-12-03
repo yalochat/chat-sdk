@@ -3,60 +3,97 @@
 import SwiftUI
 
 /// The cards of a carousel message side by side, in a row that scrolls
-/// sideways. Every card is as wide and as tall as the others, and their media
-/// share one shape so they line up. A tapped button reaches `onTap`, except a
-/// link, which opens its address.
+/// sideways and stops on a card. Cards use the `ChatTheme` carousel colors and
+/// a thin border, with the media on top, then the title and the buttons, which
+/// look like the buttons of any other message. Every card is as wide and as
+/// tall as the others, and their media share one shape so they line up. A
+/// tapped button reaches `onTap` with the index of its card, except a link,
+/// which opens its address. Only a carousel whose cards all have media is drawn; see
+/// `ChatMessage.isCompleteCarousel`.
 struct CarouselMessage: View {
-    static let cardWidth: CGFloat = 240
+    static let cardWidth: CGFloat = 224
+    static let cardSpacing: CGFloat = 16
+    static let cardRadius: CGFloat = 16
+    static let cardPadding: CGFloat = 16
 
     let message: ChatMessage
     var loadImage: (ChatMessage) async -> UIImage? = { _ in nil }
     var loadVideo: (ChatMessage) async -> VideoPreview? = { _ in nil }
-    var onTap: (MessageButton) -> Void = { _ in }
+    var onTap: (Int, MessageButton) -> Void = { _, _ in }
     @Environment(\.chatTheme) private var theme: ChatTheme
 
     var body: some View {
         let aspectRatio: CGFloat = CGFloat(message.carouselAspectRatio)
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: Self.cardSpacing) {
                 // Cards can repeat, so one is told apart by where it sits.
-                ForEach(Array(message.carousel.enumerated()), id: \.offset) { _, item in
-                    VStack(alignment: .leading, spacing: 0) {
-                        if let media = item.media {
-                            CarouselMediaView(
-                                media: media,
-                                timestamp: message.timestamp,
-                                aspectRatio: aspectRatio,
-                                loadImage: loadImage,
-                                loadVideo: loadVideo
-                            )
-                        }
-                        VStack(alignment: .leading, spacing: 12) {
-                            if !item.title.isEmpty {
-                                Text(verbatim: item.title)
-                                    .font(theme.font(.subheadline).weight(.semibold))
-                                    .foregroundStyle(theme.onAssistantMessageBackground)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            if !item.buttons.isEmpty {
-                                MessageButtons(buttons: item.buttons, onTap: onTap)
-                            }
-                        }
-                        .padding(12)
-                    }
-                    .frame(width: Self.cardWidth, alignment: .leading)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .background(theme.assistantMessageBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 18))
-                    .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(theme.assistantMessageBorderColor))
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier("yalo-chat-carousel-card")
+                ForEach(Array(message.shownCarousel.enumerated()), id: \.offset) { index, item in
+                    card(item, at: index, aspectRatio: aspectRatio)
                 }
             }
             // Lets every card stretch to the tallest one.
             .fixedSize(horizontal: false, vertical: true)
+            .snapsToCards()
         }
+        .snapsToCardsContainer()
         .accessibilityIdentifier("yalo-chat-carousel")
+    }
+
+    private func card(_ item: CarouselItem, at index: Int, aspectRatio: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let media = item.media {
+                CarouselMediaView(
+                    media: media,
+                    timestamp: message.timestamp,
+                    aspectRatio: aspectRatio,
+                    loadImage: loadImage,
+                    loadVideo: loadVideo
+                )
+            }
+            if !item.title.isEmpty {
+                Text(verbatim: item.title)
+                    .font(theme.font(.callout).weight(.semibold))
+                    .foregroundStyle(theme.onCarouselCardBackground)
+                    .lineLimit(CarouselLimits.titleLines)
+                    .truncationMode(.tail)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // Keeps the buttons at the bottom of a card taller than its content.
+            Spacer(minLength: 0)
+            if !item.buttons.isEmpty {
+                MessageButtons(buttons: item.buttons, labelCharacters: CarouselLimits.buttonCharacters) { button in
+                    onTap(index, button)
+                }
+            }
+        }
+        .padding(Self.cardPadding)
+        .frame(width: Self.cardWidth, alignment: .leading)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(theme.carouselCardBackground, in: RoundedRectangle(cornerRadius: Self.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius: Self.cardRadius).strokeBorder(theme.carouselCardBorderColor, lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("yalo-chat-carousel-card")
+    }
+}
+
+private extension View {
+    /// Stops the row on a card edge where the system can, iOS 17 and later.
+    @ViewBuilder
+    func snapsToCards() -> some View {
+        if #available(iOS 17.0, *) {
+            scrollTargetLayout()
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func snapsToCardsContainer() -> some View {
+        if #available(iOS 17.0, *) {
+            scrollTargetBehavior(.viewAligned)
+        } else {
+            self
+        }
     }
 }
 
@@ -75,7 +112,7 @@ private struct CarouselMediaView: View {
     @State private var isPlaying: Bool = false
 
     var body: some View {
-        Color.secondary.opacity(0.15)
+        Color(red: 0xF1 / 255, green: 0xF3 / 255, blue: 0xF6 / 255)
             .aspectRatio(aspectRatio, contentMode: .fit)
             .overlay {
                 if let picture {
@@ -90,11 +127,11 @@ private struct CarouselMediaView: View {
                     ProgressView()
                 } else {
                     // Nowhere to read it from, which is what a failed download leaves.
-                    Image(systemName: media.kind == .image ? "photo" : "video.slash")
+                    Image(systemName: "photo")
                         .accessibilityHidden(true)
                 }
             }
-            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 2))
             .accessibilityIdentifier("yalo-chat-carousel-media")
             .fullScreenCover(isPresented: $isPlaying) {
                 if let preview {
@@ -157,7 +194,11 @@ private struct CarouselMediaView: View {
                     media: CarouselMedia(kind: .image, url: "https://cdn.example.com/cola.jpg", width: 800, height: 800),
                     buttons: [MessageButton(text: "Add to cart", kind: .postback)]
                 ),
-                CarouselItem(title: "Orange Soda 2L", buttons: [MessageButton(text: "View details", kind: .link, url: "https://yalo.ai")]),
+                CarouselItem(
+                    title: "Orange Soda 2L",
+                    media: CarouselMedia(kind: .image, url: "https://cdn.example.com/orange.jpg"),
+                    buttons: [MessageButton(text: "View details", kind: .link, url: "https://yalo.ai")]
+                ),
             ]
         ),
         loadImage: { _ in UIImage(systemName: "photo.artframe") }

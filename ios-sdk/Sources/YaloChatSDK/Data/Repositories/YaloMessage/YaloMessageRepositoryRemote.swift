@@ -468,7 +468,8 @@ final class YaloMessageRepositoryRemote: YaloMessageRepository {
         }
     }
 
-    /// A media this SDK cannot draw, or one with no address, leaves the card without media.
+    /// A media this SDK cannot draw, or one with no address, leaves the card
+    /// without media, which keeps the whole carousel from being drawn.
     private static func media(_ item: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselItem) -> CarouselMedia? {
         guard item.hasMedia, !item.media.url.isEmpty else {
             return nil

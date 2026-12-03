@@ -82,6 +82,13 @@ actor ChatMessageDatabaseService: ChatMessageService {
         ])
     }
 
+    func setCarousel(_ carousel: [CarouselItem], id: Int64) async throws {
+        try run(try open(), "UPDATE chat_message SET carousel = ? WHERE id = ?", [
+            carousel.isEmpty ? nil : try Self.json(carousel),
+            id,
+        ])
+    }
+
     func deleteSessions(_ sessionIds: [String]) async throws {
         let database: OpaquePointer = try open()
         // SQLite takes at most 999 bound values in one statement on older versions.

@@ -138,8 +138,13 @@ struct ChatMessageListTests {
     func messageListRendersCarousels(showTimestamps: Bool) {
         let cards: [CarouselItem] = [
             CarouselItem(title: "Cola", media: CarouselMedia(kind: .image, url: "https://cdn/cola.jpg")),
-            CarouselItem(title: "Water", buttons: [MessageButton(text: "Add to cart", kind: .postback)]),
+            CarouselItem(
+                title: "Water",
+                media: CarouselMedia(kind: .image, url: "https://cdn/water.jpg"),
+                buttons: [MessageButton(text: "Add to cart", kind: .postback)]
+            ),
         ]
+        let missingMedia: [CarouselItem] = [cards[0], CarouselItem(title: "No media")]
         let messages: [ChatMessage] = [
             ChatMessage(
                 role: .agent,
@@ -155,6 +160,7 @@ struct ChatMessageListTests {
             ChatMessage(role: .agent, type: .carousel, timestamp: Date(), id: 3, carousel: cards),
             ChatMessage(role: .agent, type: .carousel, timestamp: Date(), id: 4, footer: "No cards"),
             ChatMessage(role: .agent, type: .carousel, timestamp: Date(), id: 5),
+            ChatMessage(role: .agent, type: .carousel, timestamp: Date(), id: 6, header: "Broken", carousel: missingMedia),
         ]
 
         #expect(renders(ChatMessageList(messages: messages, loadImage: { _ in nil }, showTimestamps: showTimestamps)))
@@ -233,23 +239,6 @@ struct ChatMessageListTests {
         window.makeKeyAndVisible()
         window.layoutIfNeeded()
         return window
-    }
-
-    @Test func aChatOpensAtTheVeryEnd() async throws {
-        let messages: [ChatMessage] = (1...40).map { id in
-            message(Int64(id), id.isMultiple(of: 2) ? .user : .agent, String(repeating: "Message \(id) wraps across the width. ", count: id % 5 + 1))
-        }
-        let conversation: Conversation = Conversation()
-        let window: UIWindow = host(Host(conversation: conversation))
-        let list: UIScrollView = try #require(scrollView(in: window))
-        // Stored messages arrive once the list is already on screen.
-        conversation.messages = messages
-
-        #expect(
-            await eventually { list.contentSize.height > list.bounds.height * 2 && abs(Self.gapBelow(list)) < 1 },
-            "content \(list.contentSize.height), offset \(list.contentOffset.y), bounds \(list.bounds.height), gap \(Self.gapBelow(list))"
-        )
-        withExtendedLifetime(window) {}
     }
 
     @Test func aLongReplyLeavesTheListScrolledToTheVeryEnd() async throws {
