@@ -51,6 +51,7 @@ message SdkMessage {
     CustomCommandResponse    custom_command_response     = 37;
     ProductConfirmationMessageRequest  product_confirmation_message_request  = 48;
     ProductConfirmationMessageResponse product_confirmation_message_response = 49;
+    CarouselMessageRequest   carousel_message_request    = 53;
 
     // Client → channel
     GuidanceCardRequest      guidance_card_request       = 26;
@@ -530,6 +531,49 @@ message ProductConfirmationMessageRequest {
 message ProductConfirmationMessageResponse {
   ResponseStatus status = 1;
   google.protobuf.Timestamp timestamp = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Carousel message  (channel → client)
+// ---------------------------------------------------------------------------
+
+// CarouselMediaType tells the client how to render a carousel card's media.
+enum CarouselMediaType {
+  CAROUSEL_MEDIA_TYPE_UNSPECIFIED = 0;
+  CAROUSEL_MEDIA_TYPE_IMAGE = 1;
+  CAROUSEL_MEDIA_TYPE_VIDEO = 2;
+}
+
+// CarouselMedia is the image or video shown at the top of a carousel card.
+// width_pixels and height_pixels let the client size the card before the
+// media loads. They are absent when the source does not know them.
+message CarouselMedia {
+  CarouselMediaType type = 1;
+  string url = 2;
+  optional int32 width_pixels = 3;
+  optional int32 height_pixels = 4;
+}
+
+// CarouselItem is a single card inside a carousel.
+message CarouselItem {
+  string title = 1;
+  // Absent when the card has no media.
+  CarouselMedia media = 2;
+  repeated Button buttons = 3;
+}
+
+// CarouselMessageRequest delivers a horizontal list of cards, each with its
+// own media, title and buttons. It maps a yalo-message ListContent of type
+// CAROUSEL: title becomes header, caption becomes body and footer stays footer.
+message CarouselMessageRequest {
+  google.protobuf.Timestamp timestamp = 1;
+  repeated CarouselItem items = 2;
+  // Structural text rendered above the cards.
+  optional string header = 3;
+  // Text rendered between the header and the cards.
+  optional string body = 4;
+  // Structural text rendered below the cards.
+  optional string footer = 5;
 }
 
 // ---------------------------------------------------------------------------

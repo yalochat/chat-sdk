@@ -343,6 +343,55 @@ export function feedbackRatingToJSON(object: FeedbackRating): string {
   }
 }
 
+/** CarouselMediaType tells the client how to render a carousel card's media. */
+export const CarouselMediaType = {
+  CAROUSEL_MEDIA_TYPE_UNSPECIFIED: 0,
+  CAROUSEL_MEDIA_TYPE_IMAGE: 1,
+  CAROUSEL_MEDIA_TYPE_VIDEO: 2,
+  UNRECOGNIZED: -1,
+} as const;
+
+export type CarouselMediaType = typeof CarouselMediaType[keyof typeof CarouselMediaType];
+
+export namespace CarouselMediaType {
+  export type CAROUSEL_MEDIA_TYPE_UNSPECIFIED = typeof CarouselMediaType.CAROUSEL_MEDIA_TYPE_UNSPECIFIED;
+  export type CAROUSEL_MEDIA_TYPE_IMAGE = typeof CarouselMediaType.CAROUSEL_MEDIA_TYPE_IMAGE;
+  export type CAROUSEL_MEDIA_TYPE_VIDEO = typeof CarouselMediaType.CAROUSEL_MEDIA_TYPE_VIDEO;
+  export type UNRECOGNIZED = typeof CarouselMediaType.UNRECOGNIZED;
+}
+
+export function carouselMediaTypeFromJSON(object: any): CarouselMediaType {
+  switch (object) {
+    case 0:
+    case "CAROUSEL_MEDIA_TYPE_UNSPECIFIED":
+      return CarouselMediaType.CAROUSEL_MEDIA_TYPE_UNSPECIFIED;
+    case 1:
+    case "CAROUSEL_MEDIA_TYPE_IMAGE":
+      return CarouselMediaType.CAROUSEL_MEDIA_TYPE_IMAGE;
+    case 2:
+    case "CAROUSEL_MEDIA_TYPE_VIDEO":
+      return CarouselMediaType.CAROUSEL_MEDIA_TYPE_VIDEO;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return CarouselMediaType.UNRECOGNIZED;
+  }
+}
+
+export function carouselMediaTypeToJSON(object: CarouselMediaType): string {
+  switch (object) {
+    case CarouselMediaType.CAROUSEL_MEDIA_TYPE_UNSPECIFIED:
+      return "CAROUSEL_MEDIA_TYPE_UNSPECIFIED";
+    case CarouselMediaType.CAROUSEL_MEDIA_TYPE_IMAGE:
+      return "CAROUSEL_MEDIA_TYPE_IMAGE";
+    case CarouselMediaType.CAROUSEL_MEDIA_TYPE_VIDEO:
+      return "CAROUSEL_MEDIA_TYPE_VIDEO";
+    case CarouselMediaType.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** ConnectionAckType discriminates the variants of a ConnectionAck frame. */
 export const ConnectionAckType = {
   CONNECTION_ACK_TYPE_UNSPECIFIED: 0,
@@ -469,8 +518,9 @@ export interface SdkMessage {
   customCommandRequest?: CustomCommandRequest | undefined;
   customCommandResponse?: CustomCommandResponse | undefined;
   productConfirmationMessageRequest?: ProductConfirmationMessageRequest | undefined;
-  productConfirmationMessageResponse?:
-    | ProductConfirmationMessageResponse
+  productConfirmationMessageResponse?: ProductConfirmationMessageResponse | undefined;
+  carouselMessageRequest?:
+    | CarouselMessageRequest
     | undefined;
   /** Client → channel */
   guidanceCardRequest?: GuidanceCardRequest | undefined;
@@ -953,6 +1003,46 @@ export interface ProductConfirmationMessageResponse {
   timestamp: Date | undefined;
 }
 
+/**
+ * CarouselMedia is the image or video shown at the top of a carousel card.
+ * width_pixels and height_pixels let the client size the card before the
+ * media loads. They are absent when the source does not know them.
+ */
+export interface CarouselMedia {
+  type: CarouselMediaType;
+  url: string;
+  widthPixels?: number | undefined;
+  heightPixels?: number | undefined;
+}
+
+/** CarouselItem is a single card inside a carousel. */
+export interface CarouselItem {
+  title: string;
+  /** Absent when the card has no media. */
+  media: CarouselMedia | undefined;
+  buttons: Button[];
+}
+
+/**
+ * CarouselMessageRequest delivers a horizontal list of cards, each with its
+ * own media, title and buttons. It maps a yalo-message ListContent of type
+ * CAROUSEL: title becomes header, caption becomes body and footer stays footer.
+ */
+export interface CarouselMessageRequest {
+  timestamp: Date | undefined;
+  items: CarouselItem[];
+  /** Structural text rendered above the cards. */
+  header?:
+    | string
+    | undefined;
+  /** Text rendered between the header and the cards. */
+  body?:
+    | string
+    | undefined;
+  /** Structural text rendered below the cards. */
+  footer?: string | undefined;
+}
+
 /** ChatStatusRequest pushes a custom status string to display in the chat UI. */
 export interface ChatStatusRequest {
   status: string;
@@ -1084,6 +1174,7 @@ function createBaseSdkMessage(): SdkMessage {
     customCommandResponse: undefined,
     productConfirmationMessageRequest: undefined,
     productConfirmationMessageResponse: undefined,
+    carouselMessageRequest: undefined,
     guidanceCardRequest: undefined,
     guidanceCardResponse: undefined,
     messageFeedbackRequest: undefined,
@@ -1183,6 +1274,9 @@ export const SdkMessage: MessageFns<SdkMessage> = {
     if (message.productConfirmationMessageResponse !== undefined) {
       ProductConfirmationMessageResponse.encode(message.productConfirmationMessageResponse, writer.uint32(394).fork())
         .join();
+    }
+    if (message.carouselMessageRequest !== undefined) {
+      CarouselMessageRequest.encode(message.carouselMessageRequest, writer.uint32(426).fork()).join();
     }
     if (message.guidanceCardRequest !== undefined) {
       GuidanceCardRequest.encode(message.guidanceCardRequest, writer.uint32(210).fork()).join();
@@ -1446,6 +1540,14 @@ export const SdkMessage: MessageFns<SdkMessage> = {
           );
           continue;
         }
+        case 53: {
+          if (tag !== 426) {
+            break;
+          }
+
+          message.carouselMessageRequest = CarouselMessageRequest.decode(reader, reader.uint32());
+          continue;
+        }
         case 26: {
           if (tag !== 210) {
             break;
@@ -1627,6 +1729,11 @@ export const SdkMessage: MessageFns<SdkMessage> = {
         : isSet(object.product_confirmation_message_response)
         ? ProductConfirmationMessageResponse.fromJSON(object.product_confirmation_message_response)
         : undefined,
+      carouselMessageRequest: isSet(object.carouselMessageRequest)
+        ? CarouselMessageRequest.fromJSON(object.carouselMessageRequest)
+        : isSet(object.carousel_message_request)
+        ? CarouselMessageRequest.fromJSON(object.carousel_message_request)
+        : undefined,
       guidanceCardRequest: isSet(object.guidanceCardRequest)
         ? GuidanceCardRequest.fromJSON(object.guidanceCardRequest)
         : isSet(object.guidance_card_request)
@@ -1740,6 +1847,9 @@ export const SdkMessage: MessageFns<SdkMessage> = {
       obj.productConfirmationMessageResponse = ProductConfirmationMessageResponse.toJSON(
         message.productConfirmationMessageResponse,
       );
+    }
+    if (message.carouselMessageRequest !== undefined) {
+      obj.carouselMessageRequest = CarouselMessageRequest.toJSON(message.carouselMessageRequest);
     }
     if (message.guidanceCardRequest !== undefined) {
       obj.guidanceCardRequest = GuidanceCardRequest.toJSON(message.guidanceCardRequest);
@@ -1857,6 +1967,10 @@ export const SdkMessage: MessageFns<SdkMessage> = {
     message.productConfirmationMessageResponse =
       (object.productConfirmationMessageResponse !== undefined && object.productConfirmationMessageResponse !== null)
         ? ProductConfirmationMessageResponse.fromPartial(object.productConfirmationMessageResponse)
+        : undefined;
+    message.carouselMessageRequest =
+      (object.carouselMessageRequest !== undefined && object.carouselMessageRequest !== null)
+        ? CarouselMessageRequest.fromPartial(object.carouselMessageRequest)
         : undefined;
     message.guidanceCardRequest = (object.guidanceCardRequest !== undefined && object.guidanceCardRequest !== null)
       ? GuidanceCardRequest.fromPartial(object.guidanceCardRequest)
@@ -6160,6 +6274,340 @@ export const ProductConfirmationMessageResponse: MessageFns<ProductConfirmationM
     const message = createBaseProductConfirmationMessageResponse();
     message.status = object.status ?? 0;
     message.timestamp = object.timestamp ?? undefined;
+    return message;
+  },
+};
+
+function createBaseCarouselMedia(): CarouselMedia {
+  return { type: 0, url: "", widthPixels: undefined, heightPixels: undefined };
+}
+
+export const CarouselMedia: MessageFns<CarouselMedia> = {
+  encode(message: CarouselMedia, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.type !== 0) {
+      writer.uint32(8).int32(message.type);
+    }
+    if (message.url !== "") {
+      writer.uint32(18).string(message.url);
+    }
+    if (message.widthPixels !== undefined) {
+      writer.uint32(24).int32(message.widthPixels);
+    }
+    if (message.heightPixels !== undefined) {
+      writer.uint32(32).int32(message.heightPixels);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CarouselMedia {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCarouselMedia();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.type = reader.int32() as any;
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.url = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.widthPixels = reader.int32();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.heightPixels = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CarouselMedia {
+    return {
+      type: isSet(object.type) ? carouselMediaTypeFromJSON(object.type) : 0,
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+      widthPixels: isSet(object.widthPixels)
+        ? globalThis.Number(object.widthPixels)
+        : isSet(object.width_pixels)
+        ? globalThis.Number(object.width_pixels)
+        : undefined,
+      heightPixels: isSet(object.heightPixels)
+        ? globalThis.Number(object.heightPixels)
+        : isSet(object.height_pixels)
+        ? globalThis.Number(object.height_pixels)
+        : undefined,
+    };
+  },
+
+  toJSON(message: CarouselMedia): unknown {
+    const obj: any = {};
+    if (message.type !== 0) {
+      obj.type = carouselMediaTypeToJSON(message.type);
+    }
+    if (message.url !== "") {
+      obj.url = message.url;
+    }
+    if (message.widthPixels !== undefined) {
+      obj.widthPixels = Math.round(message.widthPixels);
+    }
+    if (message.heightPixels !== undefined) {
+      obj.heightPixels = Math.round(message.heightPixels);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CarouselMedia>, I>>(base?: I): CarouselMedia {
+    return CarouselMedia.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CarouselMedia>, I>>(object: I): CarouselMedia {
+    const message = createBaseCarouselMedia();
+    message.type = object.type ?? 0;
+    message.url = object.url ?? "";
+    message.widthPixels = object.widthPixels ?? undefined;
+    message.heightPixels = object.heightPixels ?? undefined;
+    return message;
+  },
+};
+
+function createBaseCarouselItem(): CarouselItem {
+  return { title: "", media: undefined, buttons: [] };
+}
+
+export const CarouselItem: MessageFns<CarouselItem> = {
+  encode(message: CarouselItem, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.title !== "") {
+      writer.uint32(10).string(message.title);
+    }
+    if (message.media !== undefined) {
+      CarouselMedia.encode(message.media, writer.uint32(18).fork()).join();
+    }
+    for (const v of message.buttons) {
+      Button.encode(v!, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CarouselItem {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCarouselItem();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.title = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.media = CarouselMedia.decode(reader, reader.uint32());
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.buttons.push(Button.decode(reader, reader.uint32()));
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CarouselItem {
+    return {
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      media: isSet(object.media) ? CarouselMedia.fromJSON(object.media) : undefined,
+      buttons: globalThis.Array.isArray(object?.buttons) ? object.buttons.map((e: any) => Button.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: CarouselItem): unknown {
+    const obj: any = {};
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.media !== undefined) {
+      obj.media = CarouselMedia.toJSON(message.media);
+    }
+    if (message.buttons?.length) {
+      obj.buttons = message.buttons.map((e) => Button.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CarouselItem>, I>>(base?: I): CarouselItem {
+    return CarouselItem.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CarouselItem>, I>>(object: I): CarouselItem {
+    const message = createBaseCarouselItem();
+    message.title = object.title ?? "";
+    message.media = (object.media !== undefined && object.media !== null)
+      ? CarouselMedia.fromPartial(object.media)
+      : undefined;
+    message.buttons = object.buttons?.map((e) => Button.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseCarouselMessageRequest(): CarouselMessageRequest {
+  return { timestamp: undefined, items: [], header: undefined, body: undefined, footer: undefined };
+}
+
+export const CarouselMessageRequest: MessageFns<CarouselMessageRequest> = {
+  encode(message: CarouselMessageRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.timestamp !== undefined) {
+      Timestamp.encode(toTimestamp(message.timestamp), writer.uint32(10).fork()).join();
+    }
+    for (const v of message.items) {
+      CarouselItem.encode(v!, writer.uint32(18).fork()).join();
+    }
+    if (message.header !== undefined) {
+      writer.uint32(26).string(message.header);
+    }
+    if (message.body !== undefined) {
+      writer.uint32(34).string(message.body);
+    }
+    if (message.footer !== undefined) {
+      writer.uint32(42).string(message.footer);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CarouselMessageRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCarouselMessageRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.timestamp = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.items.push(CarouselItem.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.header = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.body = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.footer = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CarouselMessageRequest {
+    return {
+      timestamp: isSet(object.timestamp) ? fromJsonTimestamp(object.timestamp) : undefined,
+      items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => CarouselItem.fromJSON(e)) : [],
+      header: isSet(object.header) ? globalThis.String(object.header) : undefined,
+      body: isSet(object.body) ? globalThis.String(object.body) : undefined,
+      footer: isSet(object.footer) ? globalThis.String(object.footer) : undefined,
+    };
+  },
+
+  toJSON(message: CarouselMessageRequest): unknown {
+    const obj: any = {};
+    if (message.timestamp !== undefined) {
+      obj.timestamp = message.timestamp.toISOString();
+    }
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => CarouselItem.toJSON(e));
+    }
+    if (message.header !== undefined) {
+      obj.header = message.header;
+    }
+    if (message.body !== undefined) {
+      obj.body = message.body;
+    }
+    if (message.footer !== undefined) {
+      obj.footer = message.footer;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CarouselMessageRequest>, I>>(base?: I): CarouselMessageRequest {
+    return CarouselMessageRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CarouselMessageRequest>, I>>(object: I): CarouselMessageRequest {
+    const message = createBaseCarouselMessageRequest();
+    message.timestamp = object.timestamp ?? undefined;
+    message.items = object.items?.map((e) => CarouselItem.fromPartial(e)) || [];
+    message.header = object.header ?? undefined;
+    message.body = object.body ?? undefined;
+    message.footer = object.footer ?? undefined;
     return message;
   },
 };

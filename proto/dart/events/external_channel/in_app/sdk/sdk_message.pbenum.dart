@@ -170,6 +170,30 @@ class FeedbackRating extends $pb.ProtobufEnum {
   const FeedbackRating._(super.value, super.name);
 }
 
+/// CarouselMediaType tells the client how to render a carousel card's media.
+class CarouselMediaType extends $pb.ProtobufEnum {
+  static const CarouselMediaType CAROUSEL_MEDIA_TYPE_UNSPECIFIED =
+      CarouselMediaType._(
+          0, _omitEnumNames ? '' : 'CAROUSEL_MEDIA_TYPE_UNSPECIFIED');
+  static const CarouselMediaType CAROUSEL_MEDIA_TYPE_IMAGE =
+      CarouselMediaType._(1, _omitEnumNames ? '' : 'CAROUSEL_MEDIA_TYPE_IMAGE');
+  static const CarouselMediaType CAROUSEL_MEDIA_TYPE_VIDEO =
+      CarouselMediaType._(2, _omitEnumNames ? '' : 'CAROUSEL_MEDIA_TYPE_VIDEO');
+
+  static const $core.List<CarouselMediaType> values = <CarouselMediaType>[
+    CAROUSEL_MEDIA_TYPE_UNSPECIFIED,
+    CAROUSEL_MEDIA_TYPE_IMAGE,
+    CAROUSEL_MEDIA_TYPE_VIDEO,
+  ];
+
+  static final $core.List<CarouselMediaType?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 2);
+  static CarouselMediaType? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const CarouselMediaType._(super.value, super.name);
+}
+
 /// ConnectionAckType discriminates the variants of a ConnectionAck frame.
 class ConnectionAckType extends $pb.ProtobufEnum {
   static const ConnectionAckType CONNECTION_ACK_TYPE_UNSPECIFIED =

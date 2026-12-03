@@ -55,6 +55,7 @@ enum SdkMessage_Payload {
   getCartRequest,
   getCartResponse,
   messageFeedbackRequest,
+  carouselMessageRequest,
   notSet
 }
 
@@ -96,6 +97,7 @@ class SdkMessage extends $pb.GeneratedMessage {
     GetCartRequest? getCartRequest,
     GetCartResponse? getCartResponse,
     MessageFeedbackRequest? messageFeedbackRequest,
+    CarouselMessageRequest? carouselMessageRequest,
   }) {
     final result = SdkMessage._();
     if (correlationId != null) result.correlationId = correlationId;
@@ -157,6 +159,8 @@ class SdkMessage extends $pb.GeneratedMessage {
     if (getCartResponse != null) result.getCartResponse = getCartResponse;
     if (messageFeedbackRequest != null)
       result.messageFeedbackRequest = messageFeedbackRequest;
+    if (carouselMessageRequest != null)
+      result.carouselMessageRequest = carouselMessageRequest;
     return result;
   }
 
@@ -202,6 +206,7 @@ class SdkMessage extends $pb.GeneratedMessage {
     50: SdkMessage_Payload.getCartRequest,
     51: SdkMessage_Payload.getCartResponse,
     52: SdkMessage_Payload.messageFeedbackRequest,
+    53: SdkMessage_Payload.carouselMessageRequest,
     0: SdkMessage_Payload.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -240,7 +245,8 @@ class SdkMessage extends $pb.GeneratedMessage {
       49,
       50,
       51,
-      52
+      52,
+      53
     ])
     ..aOS(1, _omitFieldNames ? '' : 'correlationId')
     ..aOM<$0.Timestamp>(2, _omitFieldNames ? '' : 'timestamp',
@@ -325,6 +331,9 @@ class SdkMessage extends $pb.GeneratedMessage {
     ..aOM<MessageFeedbackRequest>(
         52, _omitFieldNames ? '' : 'messageFeedbackRequest',
         subBuilder: MessageFeedbackRequest.$_createMessage)
+    ..aOM<CarouselMessageRequest>(
+        53, _omitFieldNames ? '' : 'carouselMessageRequest',
+        subBuilder: CarouselMessageRequest.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -378,6 +387,7 @@ class SdkMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(50)
   @$pb.TagNumber(51)
   @$pb.TagNumber(52)
+  @$pb.TagNumber(53)
   SdkMessage_Payload whichPayload() =>
       _SdkMessage_PayloadByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(10)
@@ -411,6 +421,7 @@ class SdkMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(50)
   @$pb.TagNumber(51)
   @$pb.TagNumber(52)
+  @$pb.TagNumber(53)
   void clearPayload() => $_clearField($_whichOneof(0));
 
   /// A client-generated id that can be used to correlate requests with responses.
@@ -798,6 +809,18 @@ class SdkMessage extends $pb.GeneratedMessage {
   void clearMessageFeedbackRequest() => $_clearField(52);
   @$pb.TagNumber(52)
   MessageFeedbackRequest ensureMessageFeedbackRequest() => $_ensure(32);
+
+  @$pb.TagNumber(53)
+  CarouselMessageRequest get carouselMessageRequest => $_getN(33);
+  @$pb.TagNumber(53)
+  set carouselMessageRequest(CarouselMessageRequest value) =>
+      $_setField(53, value);
+  @$pb.TagNumber(53)
+  $core.bool hasCarouselMessageRequest() => $_has(33);
+  @$pb.TagNumber(53)
+  void clearCarouselMessageRequest() => $_clearField(53);
+  @$pb.TagNumber(53)
+  CarouselMessageRequest ensureCarouselMessageRequest() => $_ensure(33);
 }
 
 /// Button represents a single tappable option attached to a message.
@@ -4504,6 +4527,298 @@ class ProductConfirmationMessageResponse extends $pb.GeneratedMessage {
   void clearTimestamp() => $_clearField(2);
   @$pb.TagNumber(2)
   $0.Timestamp ensureTimestamp() => $_ensure(1);
+}
+
+/// CarouselMedia is the image or video shown at the top of a carousel card.
+/// width_pixels and height_pixels let the client size the card before the
+/// media loads. They are absent when the source does not know them.
+class CarouselMedia extends $pb.GeneratedMessage {
+  factory CarouselMedia({
+    CarouselMediaType? type,
+    $core.String? url,
+    $core.int? widthPixels,
+    $core.int? heightPixels,
+  }) {
+    final result = CarouselMedia._();
+    if (type != null) result.type = type;
+    if (url != null) result.url = url;
+    if (widthPixels != null) result.widthPixels = widthPixels;
+    if (heightPixels != null) result.heightPixels = heightPixels;
+    return result;
+  }
+
+  CarouselMedia._();
+
+  factory CarouselMedia.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CarouselMedia()..mergeFromBuffer(data, registry);
+  factory CarouselMedia.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CarouselMedia()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CarouselMedia',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'yalo.external_channel.in_app.sdk.v2'),
+      createEmptyInstance: CarouselMedia.$_createMessage)
+    ..aE<CarouselMediaType>(1, _omitFieldNames ? '' : 'type',
+        enumValues: CarouselMediaType.values)
+    ..aOS(2, _omitFieldNames ? '' : 'url')
+    ..aI(3, _omitFieldNames ? '' : 'widthPixels')
+    ..aI(4, _omitFieldNames ? '' : 'heightPixels')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CarouselMedia clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CarouselMedia copyWith(void Function(CarouselMedia) updates) =>
+      super.copyWith((message) => updates(message as CarouselMedia))
+          as CarouselMedia;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CarouselMedia() / CarouselMedia.new instead')
+  static CarouselMedia create() => CarouselMedia._();
+  static $pb.GeneratedMessage $_createMessage() => CarouselMedia._();
+  @$core.override
+  CarouselMedia createEmptyInstance() => CarouselMedia._();
+  @$core.pragma('dart2js:noInline')
+  static CarouselMedia getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<CarouselMedia>(
+          CarouselMedia.$_createMessage);
+  static CarouselMedia? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  CarouselMediaType get type => $_getN(0);
+  @$pb.TagNumber(1)
+  set type(CarouselMediaType value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasType() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearType() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get url => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set url($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasUrl() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearUrl() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get widthPixels => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set widthPixels($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasWidthPixels() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearWidthPixels() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get heightPixels => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set heightPixels($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasHeightPixels() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearHeightPixels() => $_clearField(4);
+}
+
+/// CarouselItem is a single card inside a carousel.
+class CarouselItem extends $pb.GeneratedMessage {
+  factory CarouselItem({
+    $core.String? title,
+    CarouselMedia? media,
+    $core.Iterable<Button>? buttons,
+  }) {
+    final result = CarouselItem._();
+    if (title != null) result.title = title;
+    if (media != null) result.media = media;
+    if (buttons != null) result.buttons.addAll(buttons);
+    return result;
+  }
+
+  CarouselItem._();
+
+  factory CarouselItem.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CarouselItem()..mergeFromBuffer(data, registry);
+  factory CarouselItem.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CarouselItem()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CarouselItem',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'yalo.external_channel.in_app.sdk.v2'),
+      createEmptyInstance: CarouselItem.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'title')
+    ..aOM<CarouselMedia>(2, _omitFieldNames ? '' : 'media',
+        subBuilder: CarouselMedia.$_createMessage)
+    ..pPM<Button>(3, _omitFieldNames ? '' : 'buttons',
+        subBuilder: Button.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CarouselItem clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CarouselItem copyWith(void Function(CarouselItem) updates) =>
+      super.copyWith((message) => updates(message as CarouselItem))
+          as CarouselItem;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CarouselItem() / CarouselItem.new instead')
+  static CarouselItem create() => CarouselItem._();
+  static $pb.GeneratedMessage $_createMessage() => CarouselItem._();
+  @$core.override
+  CarouselItem createEmptyInstance() => CarouselItem._();
+  @$core.pragma('dart2js:noInline')
+  static CarouselItem getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<CarouselItem>(
+          CarouselItem.$_createMessage);
+  static CarouselItem? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get title => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set title($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasTitle() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTitle() => $_clearField(1);
+
+  /// Absent when the card has no media.
+  @$pb.TagNumber(2)
+  CarouselMedia get media => $_getN(1);
+  @$pb.TagNumber(2)
+  set media(CarouselMedia value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMedia() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMedia() => $_clearField(2);
+  @$pb.TagNumber(2)
+  CarouselMedia ensureMedia() => $_ensure(1);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<Button> get buttons => $_getList(2);
+}
+
+/// CarouselMessageRequest delivers a horizontal list of cards, each with its
+/// own media, title and buttons. It maps a yalo-message ListContent of type
+/// CAROUSEL: title becomes header, caption becomes body and footer stays footer.
+class CarouselMessageRequest extends $pb.GeneratedMessage {
+  factory CarouselMessageRequest({
+    $0.Timestamp? timestamp,
+    $core.Iterable<CarouselItem>? items,
+    $core.String? header,
+    $core.String? body,
+    $core.String? footer,
+  }) {
+    final result = CarouselMessageRequest._();
+    if (timestamp != null) result.timestamp = timestamp;
+    if (items != null) result.items.addAll(items);
+    if (header != null) result.header = header;
+    if (body != null) result.body = body;
+    if (footer != null) result.footer = footer;
+    return result;
+  }
+
+  CarouselMessageRequest._();
+
+  factory CarouselMessageRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CarouselMessageRequest()..mergeFromBuffer(data, registry);
+  factory CarouselMessageRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CarouselMessageRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CarouselMessageRequest',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'yalo.external_channel.in_app.sdk.v2'),
+      createEmptyInstance: CarouselMessageRequest.$_createMessage)
+    ..aOM<$0.Timestamp>(1, _omitFieldNames ? '' : 'timestamp',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..pPM<CarouselItem>(2, _omitFieldNames ? '' : 'items',
+        subBuilder: CarouselItem.$_createMessage)
+    ..aOS(3, _omitFieldNames ? '' : 'header')
+    ..aOS(4, _omitFieldNames ? '' : 'body')
+    ..aOS(5, _omitFieldNames ? '' : 'footer')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CarouselMessageRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CarouselMessageRequest copyWith(
+          void Function(CarouselMessageRequest) updates) =>
+      super.copyWith((message) => updates(message as CarouselMessageRequest))
+          as CarouselMessageRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use CarouselMessageRequest() / CarouselMessageRequest.new instead')
+  static CarouselMessageRequest create() => CarouselMessageRequest._();
+  static $pb.GeneratedMessage $_createMessage() => CarouselMessageRequest._();
+  @$core.override
+  CarouselMessageRequest createEmptyInstance() => CarouselMessageRequest._();
+  @$core.pragma('dart2js:noInline')
+  static CarouselMessageRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CarouselMessageRequest>(
+          CarouselMessageRequest.$_createMessage);
+  static CarouselMessageRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $0.Timestamp get timestamp => $_getN(0);
+  @$pb.TagNumber(1)
+  set timestamp($0.Timestamp value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasTimestamp() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTimestamp() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $0.Timestamp ensureTimestamp() => $_ensure(0);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<CarouselItem> get items => $_getList(1);
+
+  /// Structural text rendered above the cards.
+  @$pb.TagNumber(3)
+  $core.String get header => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set header($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasHeader() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearHeader() => $_clearField(3);
+
+  /// Text rendered between the header and the cards.
+  @$pb.TagNumber(4)
+  $core.String get body => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set body($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasBody() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearBody() => $_clearField(4);
+
+  /// Structural text rendered below the cards.
+  @$pb.TagNumber(5)
+  $core.String get footer => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set footer($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasFooter() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearFooter() => $_clearField(5);
 }
 
 /// ChatStatusRequest pushes a custom status string to display in the chat UI.
