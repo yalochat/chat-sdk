@@ -60,6 +60,10 @@
   <source>Writing...</source>
   <target>正在输入...</target>
 </trans-unit>
+<trans-unit id="s8e362475e68f811a">
+  <source>This message could not be displayed.</source>
+  <target>无法显示此消息。</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

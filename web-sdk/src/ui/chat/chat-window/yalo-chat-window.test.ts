@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import './yalo-chat-window';
 import type { YaloChatWindow } from './yalo-chat-window';
 import YaloChatWindowController from './yalo-chat-window-controller';
-import { ChatMessage } from '@domain/models/chat-message/chat-message';
+import {
+  ChatMessage,
+  type MessageButton,
+} from '@domain/models/chat-message/chat-message';
 import { Product } from '@domain/models/product/product';
 import { Err, Ok } from '@domain/common/result';
 import { ChatMessageRepositoryLocal } from '@data/repositories/chat-message/chat-message-repository-local';
@@ -3499,5 +3502,158 @@ describe('YaloChatWindow postback button selection', () => {
         { text: 'No', selected: false },
       ],
     });
+  });
+});
+
+describe('YaloChatWindow carousel button selection', () => {
+  let el: YaloChatWindow;
+  let subscribeCallback: PollCallback | undefined;
+
+  const longLabel = 'Add this product to my cart';
+
+  const carousel = (): ChatMessage | undefined =>
+    getMessageList(el).chatMessages.find((m) => m.wiId === 'wi-carousel');
+
+  // Every selected button as "card:label", in card order.
+  const selection = (message?: ChatMessage): string =>
+    (message?.carouselItems ?? [])
+      .flatMap((item, card) =>
+        item.buttons
+          .filter((button) => button.selected === true)
+          .map((button) => `${card}:${button.text}`)
+      )
+      .join(',');
+
+  const cardButtons = async (): Promise<HTMLElement[][]> => {
+    const list = el.shadowRoot!.querySelector(
+      'yalo-chat-message-list'
+    ) as LitElement;
+    await list.updateComplete;
+    const assistant = list.shadowRoot!.querySelector(
+      'yalo-chat-assistant-message'
+    ) as LitElement;
+    await assistant.updateComplete;
+    const cards = assistant.shadowRoot!.querySelector(
+      'yalo-chat-carousel-message'
+    ) as LitElement;
+    await cards.updateComplete;
+    return Array.from(cards.shadowRoot!.querySelectorAll('.card')).map((card) =>
+      Array.from(card.querySelectorAll<HTMLElement>('.buttons > *'))
+    );
+  };
+
+  const pressed = async (): Promise<string[][]> =>
+    (await cardButtons()).map((buttons) =>
+      buttons.map((b) => b.getAttribute('aria-pressed') ?? 'none')
+    );
+
+  const storedSelection = (): Promise<string> =>
+    readAll('chatMessage', (store) => store.getAll()).then((records) =>
+      selection(
+        (records as ChatMessage[]).find(
+          (record) => record.wiId === 'wi-carousel'
+        )
+      )
+    );
+
+  const card = (title: string, buttons: MessageButton[]) => ({
+    title,
+    media: { type: 'image' as const, url: `https://cdn.test/${title}.png` },
+    buttons,
+  });
+
+  beforeEach(async () => {
+    subscribeCallback = undefined;
+    vi.spyOn(
+      YaloMessageRepositoryRemote.prototype,
+      'subscribeToMessages'
+    ).mockImplementation(function (
+      this: YaloMessageRepositoryRemote,
+      cb: PollCallback
+    ) {
+      subscribeCallback = cb;
+    });
+    vi.spyOn(
+      YaloMessageRepositoryRemote.prototype,
+      'unsubscribeMessages'
+    ).mockReturnValue();
+    el = await createElement();
+    vi.spyOn(el.yaloMessageRepository, 'insertMessage').mockImplementation(
+      async (message) => new Ok(message)
+    );
+    subscribeCallback!([
+      ChatMessage.carousel({
+        role: 'AGENT',
+        timestamp: new Date(),
+        wiId: 'wi-carousel',
+        carouselItems: [
+          card('cola', [
+            { text: 'Add to cart', type: 'postback' },
+            { text: 'Details', type: 'link', url: 'https://shop.test/cola' },
+          ]),
+          card('soda', [
+            { text: 'Add to cart', type: 'postback' },
+            { text: longLabel, type: 'reply' },
+          ]),
+        ],
+      }),
+    ]);
+    await vi.waitUntil(() => carousel() !== undefined);
+  });
+
+  afterEach(async () => {
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+    await clearDb();
+  });
+
+  it('highlights only the tapped button on the tapped card', async () => {
+    (await cardButtons())[1][0].click();
+
+    await vi.waitUntil(() => selection(carousel()) === '1:Add to cart');
+    await vi.waitUntil(
+      async () =>
+        JSON.stringify(await pressed()) ===
+        JSON.stringify([
+          ['false', 'none'],
+          ['true', 'false'],
+        ])
+    );
+    await vi.waitUntil(
+      async () => (await storedSelection()) === '1:Add to cart'
+    );
+  });
+
+  it('moves the highlight to another card and sends the full label', async () => {
+    (await cardButtons())[1][0].click();
+    await vi.waitUntil(() => selection(carousel()) === '1:Add to cart');
+
+    (await cardButtons())[1][1].click();
+
+    await vi.waitUntil(() => selection(carousel()) === `1:${longLabel}`);
+    await vi.waitUntil(() =>
+      getMessageList(el).chatMessages.some(
+        (m) => m.role === 'USER' && m.content === longLabel
+      )
+    );
+  });
+
+  it('never highlights a link button', async () => {
+    const [[, link]] = await cardButtons();
+
+    expect(link.tagName).toBe('A');
+    expect(link.hasAttribute('aria-pressed')).toBe(false);
+  });
+
+  it('keeps the selection after a reload', async () => {
+    (await cardButtons())[0][0].click();
+    await vi.waitUntil(
+      async () => (await storedSelection()) === '0:Add to cart'
+    );
+
+    document.body.innerHTML = '';
+    el = await createElement();
+
+    await vi.waitUntil(() => selection(carousel()) === '0:Add to cart');
   });
 });

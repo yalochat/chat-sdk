@@ -310,7 +310,8 @@ function toCarouselItem(item: ProtoCarouselItem): CarouselItem {
   };
 }
 
-// Media with an unknown type is dropped so the card renders without it.
+// Media with an unknown type or no url is dropped. A card without media makes
+// the whole carousel show as a message that could not be displayed.
 function toCarouselMedia(
   media: ProtoCarouselMedia | undefined
 ): CarouselMedia | undefined {

@@ -1262,7 +1262,6 @@ describe('ChatMessageList', () => {
             },
             buttons: [
               { text: 'Add to cart', type: 'postback' },
-              { text: 'I want it', type: 'reply' },
               {
                 text: 'View details',
                 type: 'link',
@@ -1273,19 +1272,28 @@ describe('ChatMessageList', () => {
           {
             title: 'Promo',
             media: { type: 'video', url: 'https://cdn.example.com/a.mp4' },
-            buttons: [],
+            buttons: [{ text: 'I want it', type: 'reply' }],
           },
-          { title: 'Plain', buttons: [] },
+          {
+            title: 'Sparkling Water with a title long enough to wrap',
+            media: { type: 'image', url: tallImage },
+            buttons: [{ text: 'Add to cart', type: 'postback' }],
+          },
         ],
         ...overrides,
       });
 
-    const renderCarousel = async (message: ChatMessage) => {
+    const renderAssistant = async (message: ChatMessage) => {
       const list = await renderList([message]);
       const assistant = list.shadowRoot!.querySelector(
         'yalo-chat-assistant-message'
       ) as LitElement;
       await assistant.updateComplete;
+      return { list, assistant };
+    };
+
+    const renderCarousel = async (message: ChatMessage) => {
+      const { list, assistant } = await renderAssistant(message);
       const element = assistant.shadowRoot!.querySelector(
         'yalo-chat-carousel-message'
       ) as LitElement;
@@ -1308,6 +1316,64 @@ describe('ChatMessageList', () => {
       });
     });
 
+    it('puts the header and body in the bubble and the cards and footer under it', async () => {
+      const { assistant } = await renderCarousel(carousel());
+      const root = assistant.shadowRoot!;
+      const bubble = root.querySelector('.bubble')!;
+      const cards = root.querySelector('yalo-chat-carousel-message')!;
+      const footer = root.querySelector('.footer')!;
+
+      expect({
+        headerInBubble: bubble.contains(root.querySelector('.header')),
+        bodyInBubble: bubble.contains(root.querySelector('p')),
+        cardsInBubble: bubble.contains(cards),
+        footerInBubble: bubble.contains(footer),
+        cardsAfterBubble: Boolean(
+          bubble.compareDocumentPosition(cards) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        ),
+        footerAfterCards: Boolean(
+          cards.compareDocumentPosition(footer) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        ),
+      }).toEqual({
+        headerInBubble: true,
+        bodyInBubble: true,
+        cardsInBubble: false,
+        footerInBubble: false,
+        cardsAfterBubble: true,
+        footerAfterCards: true,
+      });
+    });
+
+    it('draws no bubble when there is no header and no body', async () => {
+      const { assistant } = await renderCarousel(
+        carousel({ header: undefined, content: '' })
+      );
+      const root = assistant.shadowRoot!;
+
+      expect({
+        bubble: root.querySelector('.bubble'),
+        cards: root.querySelector('yalo-chat-carousel-message') !== null,
+        footer: root.querySelector('.footer')?.textContent?.trim(),
+      }).toEqual({ bubble: null, cards: true, footer: 'Prices include VAT' });
+    });
+
+    it('paints the carousel bubble with the assistant message theme', async () => {
+      const list = await renderList([carousel()]);
+      list.style.setProperty(
+        '--yalo-chat-assistant-message-background',
+        'rgb(1, 2, 3)'
+      );
+      const assistant = list.shadowRoot!.querySelector(
+        'yalo-chat-assistant-message'
+      ) as LitElement;
+      await assistant.updateComplete;
+
+      const bubble = assistant.shadowRoot!.querySelector('.bubble')!;
+      expect(getComputedStyle(bubble).backgroundColor).toBe('rgb(1, 2, 3)');
+    });
+
     it('renders one card per item with its title and media', async () => {
       const { carouselRoot } = await renderCarousel(carousel());
 
@@ -1320,7 +1386,10 @@ describe('ChatMessageList', () => {
       expect(cards).toEqual([
         { title: 'Cola', media: 'img' },
         { title: 'Promo', media: 'video' },
-        { title: 'Plain', media: null },
+        {
+          title: 'Sparkling Water with a title long enough to wrap',
+          media: 'img',
+        },
       ]);
     });
 
@@ -1335,22 +1404,172 @@ describe('ChatMessageList', () => {
         overflowX: getComputedStyle(row).overflowX,
         sameRow: first.top === second.top,
         secondIsRight: second.left > first.left,
-        width: first.width,
       }).toMatchObject({
         overflowX: 'auto',
         sameRow: true,
         secondIsRight: true,
-        width: 240,
       });
+    });
+
+    it('makes every card as tall as the tallest one', async () => {
+      const { carouselRoot } = await renderCarousel(carousel());
+
+      const heights = Array.from(carouselRoot.querySelectorAll('.card')).map(
+        (card) => card.getBoundingClientRect().height
+      );
+      expect(new Set(heights).size).toBe(1);
+    });
+
+    it('pins the buttons to the bottom of every card', async () => {
+      const { carouselRoot } = await renderCarousel(carousel());
+
+      const gaps = Array.from(carouselRoot.querySelectorAll('.card'))
+        .filter((card) => card.querySelector('.buttons'))
+        .map(
+          (card) =>
+            card.getBoundingClientRect().bottom -
+            card.querySelector('.buttons')!.getBoundingClientRect().bottom
+        );
+      expect(new Set(gaps).size).toBe(1);
+    });
+
+    const renderThemedCarousel = async (
+      variables: Record<string, string>
+    ): Promise<ShadowRoot> => {
+      const list = await renderList([carousel()]);
+      for (const [name, value] of Object.entries(variables)) {
+        list.style.setProperty(name, value);
+      }
+      const assistant = list.shadowRoot!.querySelector(
+        'yalo-chat-assistant-message'
+      ) as LitElement;
+      await assistant.updateComplete;
+      const element = assistant.shadowRoot!.querySelector(
+        'yalo-chat-carousel-message'
+      ) as LitElement;
+      await element.updateComplete;
+      return element.shadowRoot!;
+    };
+
+    const cardColors = (root: ShadowRoot) => {
+      const card = root.querySelector('.card')!;
+      return {
+        background: getComputedStyle(card).backgroundColor,
+        border: getComputedStyle(card).borderTopColor,
+        title: getComputedStyle(root.querySelector('.title')!).color,
+      };
+    };
+
+    it('styles the cards with the carousel variables', async () => {
+      const root = await renderThemedCarousel({
+        '--yalo-chat-carousel-card-background': 'rgb(1, 1, 1)',
+        '--yalo-chat-carousel-card-color': 'rgb(2, 2, 2)',
+        '--yalo-chat-carousel-card-border-color': 'rgb(3, 3, 3)',
+      });
+
+      expect(cardColors(root)).toEqual({
+        background: 'rgb(1, 1, 1)',
+        title: 'rgb(2, 2, 2)',
+        border: 'rgb(3, 3, 3)',
+      });
+    });
+
+    it('ignores the product variables', async () => {
+      const root = await renderThemedCarousel({
+        '--yalo-chat-product-message-card-background': 'rgb(1, 1, 1)',
+        '--yalo-chat-product-title-color': 'rgb(2, 2, 2)',
+        '--yalo-chat-product-message-card-border-color': 'rgb(3, 3, 3)',
+      });
+
+      expect(cardColors(root)).toEqual({
+        background: 'rgb(255, 255, 255)',
+        title: 'rgb(17, 17, 17)',
+        border: 'rgb(221, 228, 236)',
+      });
+    });
+
+    it('styles the card buttons like the buttons on other messages', async () => {
+      const root = await renderThemedCarousel({
+        '--yalo-chat-buttons-background': 'rgb(4, 4, 4)',
+        '--yalo-chat-buttons-color': 'rgb(5, 5, 5)',
+        '--yalo-chat-buttons-border-color': 'rgb(6, 6, 6)',
+      });
+      const button = root.querySelector('.buttons button')!;
+
+      expect({
+        background: getComputedStyle(button).backgroundColor,
+        color: getComputedStyle(button).color,
+        border: getComputedStyle(button).borderTopColor,
+      }).toEqual({
+        background: 'rgb(4, 4, 4)',
+        color: 'rgb(5, 5, 5)',
+        border: 'rgb(6, 6, 6)',
+      });
+    });
+
+    it('shows an empty image when an image or a video cannot be loaded', async () => {
+      const { carouselRoot } = await renderCarousel(carousel());
+      const host = carouselRoot.host as LitElement;
+
+      carouselRoot
+        .querySelector('img.media')!
+        .dispatchEvent(new Event('error'));
+      carouselRoot.querySelector('video')!.dispatchEvent(new Event('error'));
+      await host.updateComplete;
+
+      // Two cards share the failed image, so both show the empty image.
+      expect(carouselRoot.querySelectorAll('.media-missing')).toHaveLength(3);
+      expect(carouselRoot.querySelector('video')).toBeNull();
+    });
+
+    it('uses the configured image icon for media that cannot be loaded', async () => {
+      const list = await renderList([carousel()], {
+        icons: { image: 'https://cdn.example.com/empty.svg' },
+      });
+      const assistant = list.shadowRoot!.querySelector(
+        'yalo-chat-assistant-message'
+      ) as LitElement;
+      await assistant.updateComplete;
+      const element = assistant.shadowRoot!.querySelector(
+        'yalo-chat-carousel-message'
+      ) as LitElement;
+      await element.updateComplete;
+
+      element
+        .shadowRoot!.querySelector('video')!
+        .dispatchEvent(new Event('error'));
+      await element.updateComplete;
+
+      const icon = element.shadowRoot!.querySelector('.media-missing img');
+      expect(icon?.getAttribute('src')).toBe(
+        'https://cdn.example.com/empty.svg'
+      );
+    });
+
+    it('themes the card row scrollbar like the message list', async () => {
+      const { list, carouselRoot } = await renderCarousel(carousel());
+      list.style.setProperty(
+        '--yalo-chat-message-list-scrollbar-color',
+        'rgb(1, 2, 3)'
+      );
+      list.style.setProperty(
+        '--yalo-chat-message-list-scrollbar-track-color',
+        'rgb(4, 5, 6)'
+      );
+
+      const cards = carouselRoot.querySelector<HTMLElement>('.cards')!;
+      expect(getComputedStyle(cards).scrollbarColor).toBe(
+        'rgb(1, 2, 3) rgb(4, 5, 6)'
+      );
     });
 
     it('gives every media the ratio of the first media with sizes', async () => {
       const { carouselRoot } = await renderCarousel(carousel());
 
       const ratios = Array.from(
-        carouselRoot.querySelectorAll<HTMLElement>('.media')
+        carouselRoot.querySelectorAll<HTMLElement>('.media-wrap')
       ).map((media) => media.style.aspectRatio);
-      expect(ratios).toEqual(['4 / 3', '4 / 3']);
+      expect(ratios).toEqual(['4 / 3', '4 / 3', '4 / 3']);
     });
 
     it('falls back to a square ratio when no media has sizes', async () => {
@@ -1366,7 +1585,7 @@ describe('ChatMessageList', () => {
         })
       );
 
-      const media = carouselRoot.querySelector<HTMLElement>('.media')!;
+      const media = carouselRoot.querySelector<HTMLElement>('.media-wrap')!;
       expect(media.style.aspectRatio).toBe('1 / 1');
     });
 
@@ -1386,6 +1605,7 @@ describe('ChatMessageList', () => {
       expect(sent).toMatchObject([
         { role: 'USER', type: 'text', content: 'Add to cart' },
         { role: 'USER', type: 'text', content: 'I want it' },
+        { role: 'USER', type: 'text', content: 'Add to cart' },
       ]);
     });
 
@@ -1423,16 +1643,159 @@ describe('ChatMessageList', () => {
       );
     });
 
-    it('renders no cards for an empty carousel', async () => {
-      const { assistant, carouselRoot } = await renderCarousel(
-        carousel({ carouselItems: [], content: '' })
-      );
+    describe('display limits', () => {
+      const card = (overrides: Record<string, unknown> = {}) => ({
+        title: 'Cola',
+        media: { type: 'image' as const, url: tallImage },
+        buttons: [],
+        ...overrides,
+      });
 
+      it('shows a single card', async () => {
+        const { carouselRoot } = await renderCarousel(
+          carousel({ carouselItems: [card()] })
+        );
+
+        expect(carouselRoot.querySelectorAll('.card').length).toBe(1);
+      });
+
+      it('shows every card the channel sends', async () => {
+        const { carouselRoot } = await renderCarousel(
+          carousel({
+            carouselItems: Array.from({ length: 12 }, (_, index) =>
+              card({ title: `Card ${index + 1}` })
+            ),
+          })
+        );
+
+        expect(carouselRoot.querySelectorAll('.card').length).toBe(12);
+      });
+
+      it('shows at most 2 buttons per card', async () => {
+        const { carouselRoot } = await renderCarousel(
+          carousel({
+            carouselItems: [
+              card({
+                buttons: [
+                  { text: 'One', type: 'postback' },
+                  { text: 'Two', type: 'postback' },
+                  { text: 'Three', type: 'postback' },
+                ],
+              }),
+            ],
+          })
+        );
+
+        const labels = Array.from(
+          carouselRoot.querySelectorAll('.buttons .label')
+        ).map((label) => label.textContent);
+        expect(labels).toEqual(['One', 'Two']);
+      });
+
+      it('cuts titles longer than 160 characters with an ellipsis', async () => {
+        const { carouselRoot } = await renderCarousel(
+          carousel({ carouselItems: [card({ title: 'a'.repeat(200) })] })
+        );
+
+        const title = carouselRoot.querySelector('.title')!.textContent!;
+        expect({ length: title.length, end: title.at(-1) }).toEqual({
+          length: 160,
+          end: '…',
+        });
+      });
+
+      it('keeps titles of 160 characters as they are', async () => {
+        const { carouselRoot } = await renderCarousel(
+          carousel({ carouselItems: [card({ title: 'a'.repeat(160) })] })
+        );
+
+        expect(carouselRoot.querySelector('.title')!.textContent).toBe(
+          'a'.repeat(160)
+        );
+      });
+
+      it('clamps titles to 3 lines', async () => {
+        const { carouselRoot } = await renderCarousel(
+          carousel({
+            carouselItems: [
+              card({ title: 'One' }),
+              card({ title: 'One\nTwo\nThree' }),
+              card({ title: 'One\nTwo\nThree\nFour\nFive' }),
+            ],
+          })
+        );
+
+        const [one, three, five] = Array.from(
+          carouselRoot.querySelectorAll('.title')
+        ).map((title) => title.getBoundingClientRect().height);
+        expect({ threeIsTaller: three > one, fiveMatchesThree: five }).toEqual({
+          threeIsTaller: true,
+          fiveMatchesThree: three,
+        });
+      });
+
+      it('cuts button labels longer than 20 characters to one line', async () => {
+        const { carouselRoot } = await renderCarousel(
+          carousel({
+            carouselItems: [
+              card({
+                buttons: [
+                  { text: 'Add this product to my cart', type: 'postback' },
+                ],
+              }),
+            ],
+          })
+        );
+
+        const label = carouselRoot.querySelector('.buttons .label')!;
+        expect({
+          text: label.textContent,
+          whiteSpace: getComputedStyle(label).whiteSpace,
+        }).toEqual({ text: 'Add this product to…', whiteSpace: 'nowrap' });
+      });
+
+      it('cuts a body longer than 1024 characters with an ellipsis', async () => {
+        const { assistant } = await renderCarousel(
+          carousel({ content: 'b'.repeat(1100) })
+        );
+
+        const body = assistant
+          .shadowRoot!.querySelector('.bubble > p')!
+          .textContent!.trim();
+        expect({ length: body.length, end: body.at(-1) }).toEqual({
+          length: 1024,
+          end: '…',
+        });
+      });
+    });
+
+    const expectUnsupported = async (message: ChatMessage) => {
+      const { assistant } = await renderAssistant(message);
+      const root = assistant.shadowRoot!;
       expect({
-        cards: carouselRoot.querySelectorAll('.card').length,
-        header: assistant.shadowRoot!.querySelector('.header')?.textContent,
-        body: assistant.shadowRoot!.querySelector('p'),
-      }).toMatchObject({ cards: 0, header: 'Best sellers', body: null });
+        notice: root.querySelector('.unsupported')?.textContent?.trim(),
+        carousel: root.querySelector('yalo-chat-carousel-message'),
+        header: root.querySelector('.header'),
+        footer: root.querySelector('.footer'),
+      }).toEqual({
+        notice: 'This message could not be displayed.',
+        carousel: null,
+        header: null,
+        footer: null,
+      });
+    };
+
+    it('shows the whole carousel as unsupported when a card has no media', async () => {
+      const valid = carousel().carouselItems;
+      await expectUnsupported(
+        carousel({
+          carouselItems: [...valid, { title: 'Plain', buttons: [] }],
+        })
+      );
+    });
+
+    it('shows an empty carousel as unsupported', async () => {
+      await expectUnsupported(carousel({ carouselItems: [] }));
     });
   });
 

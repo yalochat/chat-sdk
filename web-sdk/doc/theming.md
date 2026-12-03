@@ -127,6 +127,9 @@ To replace an icon with your own SVG image instead of a font glyph, use the `ico
 
   /* Glyph rendered on the thumbs down feedback button. */
   --yalo-chat-icon-thumb-down: 'thumb_down';
+
+  /* Glyph rendered on a carousel card whose media could not be loaded. */
+  --yalo-chat-icon-image: 'image';
 }
 ```
 
@@ -353,10 +356,10 @@ To replace an icon with your own SVG image instead of a font glyph, use the `ico
   --yalo-chat-user-message-icon-font-size: 1.25rem;
 
   /* Color of the scrollbar thumb shown on the message list when the
-     conversation is tall enough to scroll. */
+     conversation is tall enough to scroll. Carousel card rows use it too. */
   --yalo-chat-message-list-scrollbar-color: #bdbdbd;
 
-  /* Background color of the message list scrollbar track.
+  /* Background color of the message list and carousel scrollbar track.
      Defaults to transparent so it blends with the conversation area. */
   --yalo-chat-message-list-scrollbar-track-color: transparent;
 }
@@ -685,36 +688,20 @@ When `welcomeMessageType` is set to `"verticalQuickReplies"` (see the README con
 
 ### Carousel messages
 
-Carousel cards scroll horizontally. Their buttons use the
-[Message buttons](#message-buttons) variables.
-
 ```css
 :root {
-  /* Gap between carousel cards. */
-  --yalo-chat-carousel-gap: 0.75rem;
-
   /* Background color for carousel cards. */
   --yalo-chat-carousel-card-background: #ffffff;
 
+  /* Text color for the card title. */
+  --yalo-chat-carousel-card-color: #111111;
+
   /* Border color for carousel cards. */
   --yalo-chat-carousel-card-border-color: #dde4ec;
-
-  /* Border radius for carousel cards. */
-  --yalo-chat-carousel-card-border-radius: 1rem;
-
-  /* Padding around the title and buttons of a card. */
-  --yalo-chat-carousel-card-padding: 0.75rem;
-
-  /* Font size of the card title. */
-  --yalo-chat-carousel-card-title-font-size: 1rem;
-
-  /* Font weight of the card title. */
-  --yalo-chat-carousel-card-title-font-weight: 600;
-
-  /* Background shown behind the card image or video while it loads. */
-  --yalo-chat-carousel-media-background: #dde4ec;
 }
 ```
+
+The buttons inside a card use the same `--yalo-chat-buttons-*` variables as the buttons on other agent messages.
 
 ### Product messages
 

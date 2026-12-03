@@ -15,6 +15,7 @@ export const templates = {
   s32bad8884f0b1be7: `Cerrar chat`,
   s510df80ecd8f51a7: `Buena respuesta`,
   s81fa1b2717db9feb: `Escribiendo...`,
+  s8e362475e68f811a: `No se pudo mostrar este mensaje.`,
   sa50a6326530d8a0d: `Mostrar menos`,
   sb2c57b2d347203dd: `Mostrar más`,
   sc876da507d6d97c4: `No entregado.`,

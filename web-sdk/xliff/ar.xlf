@@ -64,6 +64,10 @@
   <source>Writing...</source>
   <target>يكتب...</target>
 </trans-unit>
+<trans-unit id="s8e362475e68f811a">
+  <source>This message could not be displayed.</source>
+  <target>تعذر عرض هذه الرسالة.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

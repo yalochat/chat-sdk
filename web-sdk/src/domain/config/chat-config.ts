@@ -51,6 +51,7 @@ export interface YaloChatIcons {
   error?: string;
   thumbUp?: string;
   thumbDown?: string;
+  image?: string;
 }
 
 export interface YaloChatClientConfig {

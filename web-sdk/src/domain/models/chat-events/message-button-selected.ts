@@ -6,8 +6,10 @@ import type {
 } from '@domain/models/chat-message/chat-message';
 
 // Detail of the yalo-chat-message-button-selected event, sent when the person
-// clicks a postback button. The button is an item of message.buttons.
+// clicks a postback button. The button is an item of message.buttons, or of
+// message.carouselItems[cardIndex].buttons when cardIndex is set.
 export type MessageButtonSelected = {
   message: ChatMessage;
   button: MessageButton;
+  cardIndex?: number;
 };
