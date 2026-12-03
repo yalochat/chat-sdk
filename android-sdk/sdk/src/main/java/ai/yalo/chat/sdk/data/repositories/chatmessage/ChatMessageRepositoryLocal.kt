@@ -2,6 +2,7 @@
 package ai.yalo.chat.sdk.data.repositories.chatmessage
 
 import ai.yalo.chat.sdk.data.datasources.chatmessage.ChatMessageDatabaseDataSource
+import ai.yalo.chat.sdk.domain.models.CarouselItem
 import ai.yalo.chat.sdk.domain.models.ChatMessage
 import ai.yalo.chat.sdk.domain.models.FeedbackRating
 import ai.yalo.chat.sdk.domain.models.MessageButton
@@ -48,6 +49,9 @@ internal class ChatMessageRepositoryLocal(
 
     override suspend fun updateButtons(id: Long, buttons: List<MessageButton>): Result<Unit> =
         update(id, ChatMessageDatabaseDataSource.COLUMN_BUTTONS, MessageButtonsColumn.encode(buttons))
+
+    override suspend fun updateCarousel(id: Long, carousel: List<CarouselItem>): Result<Unit> =
+        update(id, ChatMessageDatabaseDataSource.COLUMN_CAROUSEL, CarouselColumn.encode(carousel))
 
     override suspend fun deleteAll(): Result<Unit> = withContext(dispatcher) {
         try {
@@ -113,6 +117,7 @@ internal class ChatMessageRepositoryLocal(
             put(ChatMessageDatabaseDataSource.COLUMN_IMAGE, ImageAttachmentColumn.encode(message.image))
             put(ChatMessageDatabaseDataSource.COLUMN_FEEDBACK, message.feedback?.wireName)
             put(ChatMessageDatabaseDataSource.COLUMN_VIDEO, VideoAttachmentColumn.encode(message.video))
+            put(ChatMessageDatabaseDataSource.COLUMN_CAROUSEL, CarouselColumn.encode(message.carousel))
         }
         val id = database.writableDatabase.insertOrThrow(ChatMessageDatabaseDataSource.MESSAGE_TABLE, null, values)
         return message.copy(id = id)
@@ -169,6 +174,7 @@ internal class ChatMessageRepositoryLocal(
         image = ImageAttachmentColumn.decode(optionalText(ChatMessageDatabaseDataSource.COLUMN_IMAGE)),
         feedback = FeedbackRating.of(optionalText(ChatMessageDatabaseDataSource.COLUMN_FEEDBACK)),
         video = VideoAttachmentColumn.decode(optionalText(ChatMessageDatabaseDataSource.COLUMN_VIDEO)),
+        carousel = CarouselColumn.decode(optionalText(ChatMessageDatabaseDataSource.COLUMN_CAROUSEL)),
     )
 
     private fun Cursor.text(column: String): String = getString(getColumnIndexOrThrow(column))

@@ -25,6 +25,9 @@ import ai.yalo.chat.sdk.domain.models.MessageButton
 import ai.yalo.chat.sdk.domain.models.MessageRole
 import ai.yalo.chat.sdk.domain.models.MessageType
 import ai.yalo.chat.sdk.domain.models.actions
+import ai.yalo.chat.sdk.domain.models.CarouselMedia
+import ai.yalo.chat.sdk.ui.carousel.CarouselMediaPreview
+import ai.yalo.chat.sdk.ui.carousel.CarouselMessageBody
 import ai.yalo.chat.sdk.ui.theme.currentChatTheme
 import ai.yalo.chat.sdk.ui.videos.VideoPreview
 import androidx.compose.foundation.BorderStroke
@@ -81,7 +84,9 @@ internal const val CHAT_WRITING_BUBBLE_TAG: String = "yalo-chat-writing-bubble"
  * [playback] is a lambda so that a voice note being listened to redraws its own
  * waveform rather than the conversation around it. [loadImage] hands back the
  * file a picture is in, and [loadVideo] a video with its first frame. Each is
- * asked only for the messages that carry one.
+ * asked only for the messages that carry one. [loadCarouselMedia] does the same
+ * for the cards of a carousel, and [onCarouselButton] gets a card's button with
+ * the card it is on.
  *
  * [onFeedback] adds the thumbs up and thumbs down under an agent text message
  * the channel knows, and is null when the chat leaves them out.
@@ -107,6 +112,8 @@ internal fun ChatMessageItem(
     onVoiceMessageToggled: (ChatMessage) -> Unit = {},
     loadImage: suspend (ChatMessage) -> ImageBitmap? = { null },
     loadVideo: suspend (ChatMessage) -> VideoPreview? = { null },
+    loadCarouselMedia: suspend (CarouselMedia) -> CarouselMediaPreview? = { null },
+    onCarouselButton: (ChatMessage, Int, MessageButton) -> Unit = { _, _, _ -> },
     onFeedback: ((ChatMessage, FeedbackRating) -> Unit)? = null,
     userAvatar: YaloChatMessageAvatar = YaloChatMessageAvatar.None,
     assistantAvatar: YaloChatMessageAvatar = YaloChatMessageAvatar.None,
@@ -137,6 +144,8 @@ internal fun ChatMessageItem(
             onVoiceMessageToggled = onVoiceMessageToggled,
             loadImage = loadImage,
             loadVideo = loadVideo,
+            loadCarouselMedia = loadCarouselMedia,
+            onCarouselButton = onCarouselButton,
             onFeedback = onFeedback,
             avatar = if (isWelcome) YaloChatMessageAvatar.None else assistantAvatar,
             showsAvatar = showsAvatar,
@@ -223,6 +232,8 @@ private fun AgentMessage(
     onVoiceMessageToggled: (ChatMessage) -> Unit,
     loadImage: suspend (ChatMessage) -> ImageBitmap?,
     loadVideo: suspend (ChatMessage) -> VideoPreview?,
+    loadCarouselMedia: suspend (CarouselMedia) -> CarouselMediaPreview?,
+    onCarouselButton: (ChatMessage, Int, MessageButton) -> Unit,
     onFeedback: ((ChatMessage, FeedbackRating) -> Unit)?,
     avatar: YaloChatMessageAvatar,
     showsAvatar: Boolean,
@@ -252,43 +263,58 @@ private fun AgentMessage(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = if (isWelcome) Alignment.CenterHorizontally else Alignment.Start,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = if (isWelcome) Arrangement.Center else Arrangement.Start,
-            ) {
-                Surface(
+            // A carousel's cards are its bubbles, so it is drawn without one.
+            if (message.type == MessageType.Carousel) {
+                CarouselMessageBody(
+                    message = message,
+                    loadMedia = loadCarouselMedia,
+                    onButtonClick = { index, button -> onCarouselButton(message, index, button) },
                     modifier = Modifier
-                        .widthAtMost(AGENT_MESSAGE_WIDTH)
+                        .fillMaxWidth()
                         .testTag(CHAT_AGENT_MESSAGE_TAG),
-                    shape = bubbleShape(theme.assistantMessageShape, tail, atEnd = false),
-                    color = theme.assistantMessageBackground,
-                    contentColor = theme.onAssistantMessageBackground,
-                    border = BorderStroke(1.dp, theme.assistantMessageBorderColor),
+                )
+                if (showTimestamp) {
+                    MessageTimestamp(message = message)
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (isWelcome) Arrangement.Center else Arrangement.Start,
                 ) {
-                    Column(
+                    Surface(
                         modifier = Modifier
-                            .padding(bottom = tail?.height ?: 0.dp)
-                            .padding(theme.assistantMessagePadding),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        horizontalAlignment = if (isWelcome) Alignment.CenterHorizontally else Alignment.Start,
+                            .widthAtMost(AGENT_MESSAGE_WIDTH)
+                            .testTag(CHAT_AGENT_MESSAGE_TAG),
+                        shape = bubbleShape(theme.assistantMessageShape, tail, atEnd = false),
+                        color = theme.assistantMessageBackground,
+                        contentColor = theme.onAssistantMessageBackground,
+                        border = BorderStroke(1.dp, theme.assistantMessageBorderColor),
                     ) {
-                        AgentMessageBody(
-                            message = message,
-                            playback = playback,
-                            onVoiceMessageToggled = { onVoiceMessageToggled(message) },
-                            loadImage = loadImage,
-                            loadVideo = loadVideo,
-                            textAlign = if (isWelcome) TextAlign.Center else TextAlign.Unspecified,
-                        )
-                        if (buttonsInside && actions.isNotEmpty()) {
-                            MessageButtons(
-                                buttons = actions,
-                                onButtonClick = { button -> onPostback(message, button) },
-                                fillWidth = false,
+                        Column(
+                            modifier = Modifier
+                                .padding(bottom = tail?.height ?: 0.dp)
+                                .padding(theme.assistantMessagePadding),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalAlignment = if (isWelcome) Alignment.CenterHorizontally else Alignment.Start,
+                        ) {
+                            AgentMessageBody(
+                                message = message,
+                                playback = playback,
+                                onVoiceMessageToggled = { onVoiceMessageToggled(message) },
+                                loadImage = loadImage,
+                                loadVideo = loadVideo,
+                                textAlign = if (isWelcome) TextAlign.Center else TextAlign.Unspecified,
                             )
-                        }
-                        if (showTimestamp) {
-                            MessageTimestamp(message = message, modifier = Modifier.align(Alignment.End))
+                            if (buttonsInside && actions.isNotEmpty()) {
+                                MessageButtons(
+                                    buttons = actions,
+                                    onButtonClick = { button -> onPostback(message, button) },
+                                    fillWidth = false,
+                                )
+                            }
+                            if (showTimestamp) {
+                                MessageTimestamp(message = message, modifier = Modifier.align(Alignment.End))
+                            }
                         }
                     }
                 }

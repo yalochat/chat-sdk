@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -98,7 +99,13 @@ internal fun VideoMessageBody(
                 CircularProgressIndicator()
             }
 
-            is VideoState.Shown -> VideoPoster(preview = current.preview, onPlay = { isPlaying = true })
+            is VideoState.Shown -> VideoPoster(
+                preview = current.preview,
+                onPlay = { isPlaying = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(aspectRatioOf(current.preview.poster)),
+            )
 
             VideoState.Missing -> Text(
                 text = stringResource(R.string.yalo_chat_video_unavailable),
@@ -115,14 +122,18 @@ internal fun VideoMessageBody(
     }
 }
 
+/** The first frame of a video with a play button and its length, sized by [modifier]. */
 @Composable
-private fun VideoPoster(preview: VideoPreview, onPlay: () -> Unit) {
+internal fun VideoPoster(
+    preview: VideoPreview,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = currentChatTheme.imageShape,
+) {
     val description = stringResource(R.string.yalo_chat_play_video_description)
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(aspectRatioOf(preview.poster))
-            .clip(currentChatTheme.imageShape)
+        modifier = modifier
+            .clip(shape)
             .clickable(onClickLabel = description, onClick = onPlay),
         contentAlignment = Alignment.Center,
     ) {
@@ -161,7 +172,7 @@ private fun VideoPoster(preview: VideoPreview, onPlay: () -> Unit) {
 
 /** Plays [file] full screen with the system controls, from the start. */
 @Composable
-private fun VideoPlayer(file: File, onClose: () -> Unit) {
+internal fun VideoPlayer(file: File, onClose: () -> Unit) {
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false),

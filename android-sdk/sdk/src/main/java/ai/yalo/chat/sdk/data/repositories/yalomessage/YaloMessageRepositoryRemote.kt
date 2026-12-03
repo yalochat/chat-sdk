@@ -8,6 +8,9 @@ import ai.yalo.chat.sdk.data.datasources.message.timestampOf
 import ai.yalo.chat.sdk.data.datasources.message.toEpochMillis
 import ai.yalo.chat.sdk.data.datasources.message.YaloMessageDataSource
 import ai.yalo.chat.sdk.data.repositories.token.TokenRepository
+import ai.yalo.chat.sdk.domain.models.CarouselItem
+import ai.yalo.chat.sdk.domain.models.CarouselMedia
+import ai.yalo.chat.sdk.domain.models.CarouselMediaType
 import ai.yalo.chat.sdk.domain.models.ChatMessage
 import ai.yalo.chat.sdk.domain.models.CommandRequest
 import ai.yalo.chat.sdk.domain.models.FeedbackRating
@@ -19,6 +22,8 @@ import ai.yalo.chat.sdk.domain.models.MessageType
 import ai.yalo.chat.sdk.domain.models.VideoAttachment
 import ai.yalo.chat.sdk.domain.models.VoiceNote
 import ai.yalo.chat.sdk.log.YaloLog
+import ai.yalo.chat.sdk.internal.proto.v2.Button
+import ai.yalo.chat.sdk.internal.proto.v2.CarouselMessageRequest
 import ai.yalo.chat.sdk.internal.proto.v2.CustomCommandResponse
 import ai.yalo.chat.sdk.internal.proto.v2.GetCartResponse
 import ai.yalo.chat.sdk.internal.proto.v2.GuidanceCardRequest
@@ -50,6 +55,8 @@ import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 import ai.yalo.chat.sdk.domain.models.MessageStatus as ChatStatus
 import ai.yalo.chat.sdk.internal.proto.v2.ButtonType as WireButtonType
+import ai.yalo.chat.sdk.internal.proto.v2.CarouselMedia as WireCarouselMedia
+import ai.yalo.chat.sdk.internal.proto.v2.CarouselMediaType as WireCarouselMediaType
 import ai.yalo.chat.sdk.internal.proto.v2.FeedbackRating as WireRating
 import ai.yalo.chat.sdk.internal.proto.v2.MessageRole as WireRole
 
@@ -360,6 +367,7 @@ internal class YaloMessageRepositoryRemote(
                 MessageType.Text -> message.text_message_request?.content?.text.orEmpty()
                 MessageType.Image -> message.image_message_request?.content?.text.orEmpty()
                 MessageType.Video -> message.video_message_request?.content?.text.orEmpty()
+                MessageType.Carousel -> message.carousel_message_request?.body.orEmpty()
                 else -> ""
             },
             status = ChatStatus.of(item.status, ChatStatus.Delivered),
@@ -372,6 +380,7 @@ internal class YaloMessageRepositoryRemote(
                 ?.let { request -> imageOf(request.content ?: ImageMessage()) },
             video = message.video_message_request
                 ?.let { request -> videoOf(request.content ?: VideoMessage()) },
+            carousel = message.carousel_message_request?.let(::carouselOf).orEmpty(),
         )
     }
 
@@ -385,11 +394,13 @@ internal class YaloMessageRepositoryRemote(
         ?: message.image_message_request?.header_
         ?: message.voice_note_message_request?.header_
         ?: message.video_message_request?.header_
+        ?: message.carousel_message_request?.header_
 
     private fun footerOf(message: SdkMessage): String? = message.text_message_request?.footer
         ?: message.image_message_request?.footer
         ?: message.voice_note_message_request?.footer
         ?: message.video_message_request?.footer
+        ?: message.carousel_message_request?.footer
 
     /**
      * The recording the channel sent, which is an address to download rather
@@ -437,13 +448,41 @@ internal class YaloMessageRepositoryRemote(
             ?: message.video_message_request?.buttons
             ?: message.attachment_message_request?.buttons
             ?: emptyList()
-        return attached.map { button ->
-            MessageButton(
-                text = button.text,
-                type = buttonTypeOf(button.button_type),
-                url = button.url,
-            )
+        return attached.map(::buttonOf)
+    }
+
+    private fun buttonOf(button: Button): MessageButton = MessageButton(
+        text = button.text,
+        type = buttonTypeOf(button.button_type),
+        url = button.url,
+    )
+
+    /** The cards of a carousel, each keeping its own buttons. */
+    private fun carouselOf(request: CarouselMessageRequest): List<CarouselItem> = request.items.map { item ->
+        CarouselItem(
+            title = item.title,
+            media = item.media?.let(::carouselMediaOf),
+            buttons = item.buttons.map(::buttonOf),
+        )
+    }
+
+    // A media type this SDK does not know is left out, so the card still shows
+    // its title and buttons.
+    private fun carouselMediaOf(media: WireCarouselMedia): CarouselMedia? {
+        val type = when (media.type) {
+            WireCarouselMediaType.CAROUSEL_MEDIA_TYPE_IMAGE -> CarouselMediaType.Image
+            WireCarouselMediaType.CAROUSEL_MEDIA_TYPE_VIDEO -> CarouselMediaType.Video
+            else -> null
         }
+        if (type == null || media.url.isEmpty()) {
+            return null
+        }
+        return CarouselMedia(
+            type = type,
+            url = media.url,
+            widthPixels = media.width_pixels,
+            heightPixels = media.height_pixels,
+        )
     }
 
     // A kind this SDK does not know reads as the zero value, which is a reply:
@@ -596,6 +635,7 @@ private fun inboundTypeOf(message: SdkMessage): MessageType? = when {
     message.product_message_request != null -> MessageType.Product
     message.product_confirmation_message_request != null -> MessageType.ProductConfirmation
     message.promotion_message_request != null -> MessageType.Promotion
+    message.carousel_message_request != null -> MessageType.Carousel
     else -> null
 }
 

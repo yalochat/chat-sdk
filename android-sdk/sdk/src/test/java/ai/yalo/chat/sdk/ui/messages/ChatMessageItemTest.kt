@@ -104,7 +104,7 @@ class ChatMessageItemTest {
 
     @Test
     fun keepsTheUnsupportedNoticeForEveryKindItCannotDraw() {
-        val undrawable = MessageType.entries - MessageType.Text
+        val undrawable = MessageType.entries - MessageType.Text - MessageType.Carousel
         composeRule.setContent {
             Column {
                 MessageRole.entries.forEach { role ->

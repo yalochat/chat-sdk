@@ -1,6 +1,7 @@
 // Copyright (c) Yalochat, Inc. All rights reserved.
 package ai.yalo.chat.sdk.data.repositories.chatmessage
 
+import ai.yalo.chat.sdk.domain.models.CarouselItem
 import ai.yalo.chat.sdk.domain.models.ChatMessage
 import ai.yalo.chat.sdk.domain.models.FeedbackRating
 import ai.yalo.chat.sdk.domain.models.MessageButton
@@ -50,6 +51,15 @@ internal class FakeChatMessageRepository(
         val index = stored.indexOfFirst { message -> message.id == id }
         if (index >= 0) {
             stored[index] = stored[index].copy(buttons = buttons)
+        }
+        return Result.success(Unit)
+    }
+
+    override suspend fun updateCarousel(id: Long, carousel: List<CarouselItem>): Result<Unit> {
+        failure?.let { error -> return Result.failure(error) }
+        val index = stored.indexOfFirst { message -> message.id == id }
+        if (index >= 0) {
+            stored[index] = stored[index].copy(carousel = carousel)
         }
         return Result.success(Unit)
     }

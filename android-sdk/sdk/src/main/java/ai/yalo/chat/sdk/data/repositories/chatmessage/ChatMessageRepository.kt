@@ -1,6 +1,7 @@
 // Copyright (c) Yalochat, Inc. All rights reserved.
 package ai.yalo.chat.sdk.data.repositories.chatmessage
 
+import ai.yalo.chat.sdk.domain.models.CarouselItem
 import ai.yalo.chat.sdk.domain.models.ChatMessage
 import ai.yalo.chat.sdk.domain.models.FeedbackRating
 import ai.yalo.chat.sdk.domain.models.MessageButton
@@ -32,6 +33,9 @@ internal interface ChatMessageRepository {
 
     /** Replaces the buttons of the message with row [id]. */
     suspend fun updateButtons(id: Long, buttons: List<MessageButton>): Result<Unit>
+
+    /** Replaces the carousel cards of the message with row [id]. */
+    suspend fun updateCarousel(id: Long, carousel: List<CarouselItem>): Result<Unit>
 
     /** Forgets every stored message, whichever session it belongs to. */
     suspend fun deleteAll(): Result<Unit>
