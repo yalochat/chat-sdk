@@ -22,6 +22,7 @@ The Webchat SDK exposes CSS custom properties (variables) that let you customize
   - [Feedback buttons](#feedback-buttons)
   - [Message avatars](#message-avatars)
   - [Quick replies](#quick-replies)
+  - [Carousel messages](#carousel-messages)
   - [Product messages](#product-messages)
   - [Product cards](#product-cards)
   - [Product pricing](#product-pricing)
@@ -126,6 +127,9 @@ To replace an icon with your own SVG image instead of a font glyph, use the `ico
 
   /* Glyph rendered on the thumbs down feedback button. */
   --yalo-chat-icon-thumb-down: 'thumb_down';
+
+  /* Glyph rendered on a carousel card whose media could not be loaded. */
+  --yalo-chat-icon-image: 'image';
 }
 ```
 
@@ -352,10 +356,10 @@ To replace an icon with your own SVG image instead of a font glyph, use the `ico
   --yalo-chat-user-message-icon-font-size: 1.25rem;
 
   /* Color of the scrollbar thumb shown on the message list when the
-     conversation is tall enough to scroll. */
+     conversation is tall enough to scroll. Carousel card rows use it too. */
   --yalo-chat-message-list-scrollbar-color: #bdbdbd;
 
-  /* Background color of the message list scrollbar track.
+  /* Background color of the message list and carousel scrollbar track.
      Defaults to transparent so it blends with the conversation area. */
   --yalo-chat-message-list-scrollbar-track-color: transparent;
 }
@@ -681,6 +685,23 @@ When `welcomeMessageType` is set to `"verticalQuickReplies"` (see the README con
   --yalo-chat-vertical-quick-replies-message-bubble-padding: 0;
 }
 ```
+
+### Carousel messages
+
+```css
+:root {
+  /* Background color for carousel cards. */
+  --yalo-chat-carousel-card-background: #ffffff;
+
+  /* Text color for the card title. */
+  --yalo-chat-carousel-card-color: #111111;
+
+  /* Border color for carousel cards. */
+  --yalo-chat-carousel-card-border-color: #dde4ec;
+}
+```
+
+The buttons inside a card use the same `--yalo-chat-buttons-*` variables as the buttons on other agent messages.
 
 ### Product messages
 

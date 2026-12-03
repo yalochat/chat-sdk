@@ -5,12 +5,19 @@ import {
   type MessageButton,
   type MessageButtonType,
 } from '@domain/models/chat-message/chat-message';
+import type {
+  CarouselItem,
+  CarouselMedia,
+} from '@domain/models/carousel/carousel-item';
 import {
   ButtonType,
+  CarouselMediaType,
   MessageRole,
   MessageStatus,
   ProductMessageRequest_Orientation,
   type Button as ProtoButton,
+  type CarouselItem as ProtoCarouselItem,
+  type CarouselMedia as ProtoCarouselMedia,
   type PollMessageItem,
   type Product as ProtoProduct,
   type SdkMessage,
@@ -221,12 +228,27 @@ export function pollMessageItemToChatMessage(
     const isCarousel =
       msg.productMessageRequest.orientation ===
       ProductMessageRequest_Orientation.ORIENTATION_HORIZONTAL;
-    const factory = isCarousel ? ChatMessage.carousel : ChatMessage.product;
+    const factory = isCarousel
+      ? ChatMessage.productCarousel
+      : ChatMessage.product;
     return factory({
       role: 'AGENT',
       timestamp,
       products,
       wiId: item.id,
+    });
+  }
+
+  if (msg.carouselMessageRequest) {
+    const req = msg.carouselMessageRequest;
+    return ChatMessage.carousel({
+      role: 'AGENT',
+      timestamp,
+      wiId: item.id,
+      content: req.body ?? '',
+      header: req.header,
+      footer: req.footer,
+      carouselItems: req.items.map(toCarouselItem),
     });
   }
 
@@ -278,6 +300,41 @@ function toMessageButtonType(t: ButtonType): MessageButtonType {
     default:
       return 'reply';
   }
+}
+
+function toCarouselItem(item: ProtoCarouselItem): CarouselItem {
+  return {
+    title: item.title,
+    media: toCarouselMedia(item.media),
+    buttons: toMessageButtons(item.buttons),
+  };
+}
+
+// Media with an unknown type or no url is dropped. A card without media makes
+// the whole carousel show as a message that could not be displayed.
+function toCarouselMedia(
+  media: ProtoCarouselMedia | undefined
+): CarouselMedia | undefined {
+  if (!media || !media.url) {
+    return undefined;
+  }
+  let type: CarouselMedia['type'];
+  switch (media.type) {
+    case CarouselMediaType.CAROUSEL_MEDIA_TYPE_IMAGE:
+      type = 'image';
+      break;
+    case CarouselMediaType.CAROUSEL_MEDIA_TYPE_VIDEO:
+      type = 'video';
+      break;
+    default:
+      return undefined;
+  }
+  return {
+    type,
+    url: media.url,
+    widthPixels: media.widthPixels,
+    heightPixels: media.heightPixels,
+  };
 }
 
 function toDomainProduct(p: ProtoProduct): Product {

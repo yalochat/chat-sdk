@@ -2,7 +2,10 @@
 
 import type { ReactiveController } from 'lit';
 import type { YaloChatWindow } from './yalo-chat-window';
-import { ChatMessage } from '@domain/models/chat-message/chat-message';
+import {
+  ChatMessage,
+  type MessageButton,
+} from '@domain/models/chat-message/chat-message';
 import type { AddToCart } from '@domain/models/chat-events/add-to-cart';
 import type { ChangeQuantity } from '@domain/models/chat-events/change-quantity';
 import type { ProductConfirmationClicked } from '@domain/models/chat-events/product-confirmation-clicked';
@@ -847,29 +850,22 @@ export default class YaloChatWindowController implements ReactiveController {
   // Remembers the postback button the person clicked last so it stays
   // highlighted, also after a reload.
   async selectMessageButton(e: CustomEvent): Promise<void> {
-    const { message, button } = e.detail as MessageButtonSelected;
+    const { message, button, cardIndex } = e.detail as MessageButtonSelected;
     if (message.id === undefined) {
       return;
     }
-    const position = message.buttons.indexOf(button);
     const index = this.chatMessages.findIndex((m) => m.id === message.id);
-    if (position === -1 || index === -1) {
+    if (index === -1) {
       return;
     }
     const current = this.chatMessages[index];
-    const unchanged = current.buttons.every(
-      (b, i) => (b.selected === true) === (i === position)
-    );
-    if (unchanged) {
+    const updated =
+      cardIndex === undefined
+        ? this._selectButton(current, button)
+        : this._selectCarouselButton(current, cardIndex, button);
+    if (!updated) {
       return;
     }
-    const updated = new ChatMessage({
-      ...current,
-      buttons: current.buttons.map((b, i) => ({
-        ...b,
-        selected: i === position,
-      })),
-    });
     this.chatMessages = [...this.chatMessages];
     this.chatMessages[index] = updated;
     this.host.requestUpdate();
@@ -881,6 +877,65 @@ export default class YaloChatWindowController implements ReactiveController {
         error: result.error,
       });
     }
+  }
+
+  // The message with the button selected, or undefined when the button is
+  // not on it or is already the selected one.
+  private _selectButton(
+    message: ChatMessage,
+    button: MessageButton
+  ): ChatMessage | undefined {
+    const position = message.buttons.indexOf(button);
+    if (position === -1) {
+      return undefined;
+    }
+    const unchanged = message.buttons.every(
+      (b, i) => (b.selected === true) === (i === position)
+    );
+    if (unchanged) {
+      return undefined;
+    }
+    return new ChatMessage({
+      ...message,
+      buttons: message.buttons.map((b, i) => ({
+        ...b,
+        selected: i === position,
+      })),
+    });
+  }
+
+  // Same as _selectButton for a carousel card. Only one button across all
+  // cards stays selected, since cards often repeat the same label.
+  private _selectCarouselButton(
+    message: ChatMessage,
+    cardIndex: number,
+    button: MessageButton
+  ): ChatMessage | undefined {
+    const position =
+      message.carouselItems[cardIndex]?.buttons.indexOf(button) ?? -1;
+    if (position === -1) {
+      return undefined;
+    }
+    const isSelected = (card: number, i: number) =>
+      card === cardIndex && i === position;
+    const unchanged = message.carouselItems.every((item, card) =>
+      item.buttons.every(
+        (b, i) => (b.selected === true) === isSelected(card, i)
+      )
+    );
+    if (unchanged) {
+      return undefined;
+    }
+    return new ChatMessage({
+      ...message,
+      carouselItems: message.carouselItems.map((item, card) => ({
+        ...item,
+        buttons: item.buttons.map((b, i) => ({
+          ...b,
+          selected: isSelected(card, i),
+        })),
+      })),
+    });
   }
 
   private async _setMessageStatus(

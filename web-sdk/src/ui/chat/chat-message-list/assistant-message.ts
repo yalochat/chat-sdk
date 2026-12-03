@@ -2,14 +2,20 @@
 
 import type { YaloChatClientConfig } from '@domain/config/chat-config';
 import { yaloChatClientConfigContext } from '@domain/config/chat-config-context';
+import {
+  CarouselLimits,
+  isRenderableCarousel,
+  truncate,
+} from '@domain/models/carousel/carousel-item';
 import type { ChatMessage } from '@domain/models/chat-message/chat-message';
 import { consume } from '@lit/context';
 import { localized, msg } from '@lit/localize';
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import AssistantMessageController from './assistant-message-controller';
 import { renderMarkdown } from './render-markdown';
 import './attachment-message';
+import './carousel-message';
 import './image-message';
 import './message-avatar';
 import './product-confirmation-message';
@@ -77,6 +83,14 @@ export class AssistantMessage extends LitElement {
       max-width: 90%;
     }
 
+    .carousel {
+      display: block;
+    }
+
+    .bubble + .carousel {
+      margin-top: 0.5rem;
+    }
+
     .product-bubble {
       width: 100%;
       max-width: 100%;
@@ -101,6 +115,11 @@ export class AssistantMessage extends LitElement {
       font-weight: var(--yalo-chat-message-header-font-weight, bold);
       margin-bottom: 0.25rem;
       word-break: break-word;
+    }
+
+    .unsupported {
+      color: var(--yalo-chat-message-footer-color, #7c8086);
+      font-style: italic;
     }
 
     .footer {
@@ -341,6 +360,9 @@ export class AssistantMessage extends LitElement {
 
   render() {
     let body;
+    let unsupported = false;
+    let showBubble = true;
+    let afterBubble: TemplateResult | null = null;
     switch (this.message.type) {
       case 'voice':
         body = html`<div class="voice-bubble">
@@ -386,6 +408,32 @@ export class AssistantMessage extends LitElement {
           ></yalo-chat-product-message>
         </div>`;
         break;
+      case 'carousel':
+        if (!isRenderableCarousel(this.message.carouselItems)) {
+          unsupported = true;
+          body = html`<p class="unsupported">
+            ${msg('This message could not be displayed.')}
+          </p>`;
+          break;
+        }
+        // Header and body sit in the bubble like any text; the cards and
+        // the footer go under it.
+        body = this.message.content
+          ? html`<p>
+              ${renderMarkdown(
+                truncate(this.message.content, CarouselLimits.maxBodyCharacters)
+              )}
+            </p>`
+          : null;
+        showBubble = Boolean(this.message.header || this.message.content);
+        afterBubble = html`<yalo-chat-carousel-message
+            class="carousel"
+            .message=${this.message}
+          ></yalo-chat-carousel-message>
+          ${this.message.footer
+            ? html`<div class="footer">${this.message.footer}</div>`
+            : null}`;
+        break;
       case 'productConfirmation':
         return html`<yalo-chat-product-confirmation-message
           .message=${this.message}
@@ -408,15 +456,18 @@ export class AssistantMessage extends LitElement {
       ? undefined
       : this.config?.assistantMessageAvatar;
     const content = html`
-      <div class="bubble">
-        ${this.message.header
-          ? html`<div class="header">${this.message.header}</div>`
-          : null}
-        ${body}
-        ${this.message.footer
-          ? html`<div class="footer">${this.message.footer}</div>`
-          : null}
-      </div>
+      ${showBubble
+        ? html`<div class="bubble">
+            ${this.message.header && !unsupported
+              ? html`<div class="header">${this.message.header}</div>`
+              : null}
+            ${body}
+            ${this.message.footer && !unsupported && !afterBubble
+              ? html`<div class="footer">${this.message.footer}</div>`
+              : null}
+          </div>`
+        : null}
+      ${afterBubble}
       ${buttons.length > 0
         ? html`<div class="buttons">
             ${buttons.map((button) =>

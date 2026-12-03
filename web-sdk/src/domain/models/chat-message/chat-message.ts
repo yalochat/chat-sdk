@@ -1,5 +1,6 @@
 // Copyright (c) Yalochat, Inc. All rights reserved.
 
+import type { CarouselItem } from '../carousel/carousel-item';
 import type { Product } from '../product/product';
 
 export const MessageRoles = ['USER', 'AGENT'] as const;
@@ -22,6 +23,7 @@ export const MessageTypes = [
   'voice',
   'product',
   'productCarousel',
+  'carousel',
   'productConfirmation',
   'promotion',
   'video',
@@ -62,6 +64,7 @@ export class ChatMessage {
   readonly footer?: string;
   readonly buttons: MessageButton[];
   readonly products: Product[];
+  readonly carouselItems: CarouselItem[];
   readonly expand: boolean;
   readonly feedback?: MessageFeedback;
 
@@ -83,6 +86,7 @@ export class ChatMessage {
     footer?: string;
     buttons?: MessageButton[];
     products?: Product[];
+    carouselItems?: CarouselItem[];
     expand?: boolean;
     feedback?: MessageFeedback;
   }) {
@@ -103,6 +107,7 @@ export class ChatMessage {
     this.footer = params.footer;
     this.buttons = params.buttons ?? [];
     this.products = params.products ?? [];
+    this.carouselItems = params.carouselItems ?? [];
     this.expand = params.expand ?? false;
     this.feedback = params.feedback;
   }
@@ -207,7 +212,7 @@ export class ChatMessage {
     return new ChatMessage({ ...params, type: 'product' });
   }
 
-  static carousel(params: {
+  static productCarousel(params: {
     role: MessageRole;
     timestamp: Date;
     products: Product[];
@@ -217,6 +222,22 @@ export class ChatMessage {
     expand?: boolean;
   }): ChatMessage {
     return new ChatMessage({ ...params, type: 'productCarousel' });
+  }
+
+  // A row of cards, each with its own media, title and buttons. content is
+  // the body text shown between the header and the cards.
+  static carousel(params: {
+    role: MessageRole;
+    timestamp: Date;
+    carouselItems: CarouselItem[];
+    id?: number;
+    wiId?: string;
+    status?: MessageStatus;
+    content?: string;
+    header?: string;
+    footer?: string;
+  }): ChatMessage {
+    return new ChatMessage({ ...params, type: 'carousel' });
   }
 
   static productConfirmation(params: {
