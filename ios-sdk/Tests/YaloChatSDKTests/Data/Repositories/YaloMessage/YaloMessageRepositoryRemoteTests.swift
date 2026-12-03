@@ -733,6 +733,104 @@ struct YaloMessageRepositoryRemoteTests {
         ))
     }
 
+    private func carouselItem(
+        _ title: String,
+        media: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMediaType? = nil,
+        url: String = "https://cdn/item",
+        size: (Int32, Int32)? = nil,
+        buttons: [Yalo_ExternalChannel_InApp_Sdk_V2_Button] = []
+    ) -> Yalo_ExternalChannel_InApp_Sdk_V2_CarouselItem {
+        var item: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselItem = .init()
+        item.title = title
+        if let media {
+            item.media.type = media
+            item.media.url = url
+            if let size {
+                item.media.widthPixels = size.0
+                item.media.heightPixels = size.1
+            }
+        }
+        item.buttons = buttons
+        return item
+    }
+
+    @Test func turnsCarouselsFromTheChannelIntoAgentMessages() async {
+        let service: FakeYaloMessageService = FakeYaloMessageService()
+        let repository: YaloMessageRepositoryRemote = repository(service)
+        var addToCart: Yalo_ExternalChannel_InApp_Sdk_V2_Button = .init()
+        addToCart.text = "Add to cart"
+        addToCart.buttonType = .postback
+        var details: Yalo_ExternalChannel_InApp_Sdk_V2_Button = .init()
+        details.text = "View details"
+        details.buttonType = .link
+        details.url = "https://shop/p/1"
+        var request: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMessageRequest = .init()
+        request.header = "Best sellers"
+        request.body = "Swipe to see more"
+        request.footer = "Prices include VAT"
+        request.items = [
+            carouselItem("Cola", media: .image, url: "https://cdn/cola.jpg", size: (800, 600), buttons: [addToCart, details]),
+            carouselItem("Snacks", media: .video, url: "https://cdn/snacks.mp4"),
+            carouselItem("Water"),
+        ]
+        var item: PollMessageItem = PollMessageItem()
+        item.id = "wi-12"
+        item.status = "DELIVERED"
+        item.date = Google_Protobuf_Timestamp(date: Self.now)
+        item.message.payload = .carouselMessageRequest(request)
+
+        let messages: AsyncStream<ChatMessage> = repository.messages()
+        #expect(await eventually { await service.listenerCount == 1 })
+        await service.emit(item)
+
+        var iterator: AsyncStream<ChatMessage>.Iterator = messages.makeAsyncIterator()
+        #expect(await iterator.next() == ChatMessage(
+            role: .agent,
+            type: .carousel,
+            timestamp: Self.now,
+            wiId: "wi-12",
+            content: "Swipe to see more",
+            status: .delivered,
+            header: "Best sellers",
+            footer: "Prices include VAT",
+            carousel: [
+                CarouselItem(
+                    title: "Cola",
+                    media: CarouselMedia(kind: .image, url: "https://cdn/cola.jpg", width: 800, height: 600),
+                    buttons: [
+                        MessageButton(text: "Add to cart", kind: .postback),
+                        MessageButton(text: "View details", kind: .link, url: "https://shop/p/1"),
+                    ]
+                ),
+                CarouselItem(title: "Snacks", media: CarouselMedia(kind: .video, url: "https://cdn/snacks.mp4")),
+                CarouselItem(title: "Water"),
+            ]
+        ))
+    }
+
+    @Test func aCarouselMediaThatCannotBeDrawnIsLeftOut() async {
+        let service: FakeYaloMessageService = FakeYaloMessageService()
+        let repository: YaloMessageRepositoryRemote = repository(service)
+        var request: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselMessageRequest = .init()
+        request.items = [
+            carouselItem("Unknown", media: .unspecified),
+            carouselItem("No address", media: .image, url: ""),
+        ]
+        var item: PollMessageItem = PollMessageItem()
+        item.message.payload = .carouselMessageRequest(request)
+
+        let messages: AsyncStream<ChatMessage> = repository.messages()
+        #expect(await eventually { await service.listenerCount == 1 })
+        await service.emit(item)
+
+        var iterator: AsyncStream<ChatMessage>.Iterator = messages.makeAsyncIterator()
+        let received: ChatMessage? = await iterator.next()
+        #expect(received?.carousel == [CarouselItem(title: "Unknown"), CarouselItem(title: "No address")])
+        #expect(received?.header == nil)
+        #expect(received?.footer == nil)
+        #expect(received?.content == "")
+    }
+
     @Test func turnsTheButtonsFromTheChannelIntoMessageButtons() async {
         let service: FakeYaloMessageService = FakeYaloMessageService()
         let repository: YaloMessageRepositoryRemote = repository(service)

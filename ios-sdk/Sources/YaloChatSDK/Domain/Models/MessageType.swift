@@ -13,6 +13,7 @@ enum MessageType: String, Equatable, Sendable {
     case promotion
     case video
     case attachment
+    case carousel
     case chatStatus = "chat-status"
     case unknown
 

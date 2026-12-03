@@ -6,7 +6,7 @@ import SQLite3
 /// Keeps messages in a SQLite file. The file is opened, and its schema built
 /// or migrated, on the first call. A nil `fileURL` keeps them in memory.
 actor ChatMessageDatabaseService: ChatMessageService {
-    static let version: Int32 = 6
+    static let version: Int32 = 7
 
     private let fileURL: URL?
     private let log: YaloLog
@@ -28,8 +28,8 @@ actor ChatMessageDatabaseService: ChatMessageService {
         // Nulls are distinct, so a message with no backend id is always stored.
         try run(database, """
             INSERT INTO chat_message
-            (session_id, wi_id, role, content, type, status, timestamp, header, footer, voice, image, video, buttons, feedback)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (session_id, wi_id, role, content, type, status, timestamp, header, footer, voice, image, video, buttons, feedback, carousel)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (session_id, wi_id) DO NOTHING
             """, [
                 sessionId,
@@ -46,6 +46,7 @@ actor ChatMessageDatabaseService: ChatMessageService {
                 try message.video.map(Self.json),
                 message.buttons.isEmpty ? nil : try Self.json(message.buttons),
                 message.feedback?.rawValue,
+                message.carousel.isEmpty ? nil : try Self.json(message.carousel),
             ])
         if sqlite3_changes(database) == 0, let wiId = message.wiId {
             let stored: [ChatMessage] = try query(
@@ -180,6 +181,9 @@ actor ChatMessageDatabaseService: ChatMessageService {
             if found < 6 {
                 try run(database, "ALTER TABLE chat_message ADD COLUMN video TEXT", [])
             }
+            if found < 7 {
+                try run(database, "ALTER TABLE chat_message ADD COLUMN carousel TEXT", [])
+            }
             try run(database, "PRAGMA user_version = \(Self.version)", [])
             try run(database, "COMMIT", [])
         } catch {
@@ -293,6 +297,9 @@ actor ChatMessageDatabaseService: ChatMessageService {
             video: text("video").flatMap { stored in
                 try? JSONDecoder().decode(VideoAttachment.self, from: Data(stored.utf8))
             },
+            carousel: text("carousel").flatMap { stored in
+                try? JSONDecoder().decode([CarouselItem].self, from: Data(stored.utf8))
+            } ?? [],
             feedback: text("feedback").flatMap(ChatMessage.Feedback.init(rawValue:))
         )
     }

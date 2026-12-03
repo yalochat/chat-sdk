@@ -135,6 +135,32 @@ struct ChatMessageListTests {
     }
 
     @Test(arguments: [false, true])
+    func messageListRendersCarousels(showTimestamps: Bool) {
+        let cards: [CarouselItem] = [
+            CarouselItem(title: "Cola", media: CarouselMedia(kind: .image, url: "https://cdn/cola.jpg")),
+            CarouselItem(title: "Water", buttons: [MessageButton(text: "Add to cart", kind: .postback)]),
+        ]
+        let messages: [ChatMessage] = [
+            ChatMessage(
+                role: .agent,
+                type: .carousel,
+                timestamp: Date(),
+                id: 1,
+                content: "**Swipe** to see more",
+                header: "Best sellers",
+                footer: "Prices include VAT",
+                carousel: cards
+            ),
+            ChatMessage(role: .agent, type: .carousel, timestamp: Date(), id: 2, header: "Only a header", carousel: cards),
+            ChatMessage(role: .agent, type: .carousel, timestamp: Date(), id: 3, carousel: cards),
+            ChatMessage(role: .agent, type: .carousel, timestamp: Date(), id: 4, footer: "No cards"),
+            ChatMessage(role: .agent, type: .carousel, timestamp: Date(), id: 5),
+        ]
+
+        #expect(renders(ChatMessageList(messages: messages, loadImage: { _ in nil }, showTimestamps: showTimestamps)))
+    }
+
+    @Test(arguments: [false, true])
     func messageListRendersTheWelcomeAvatar(isWelcome: Bool) {
         let messages: [ChatMessage] = [message(1, .agent, "Hi")]
 

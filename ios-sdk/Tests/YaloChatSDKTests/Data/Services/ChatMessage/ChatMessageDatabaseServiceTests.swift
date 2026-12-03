@@ -229,6 +229,88 @@ struct ChatMessageDatabaseServiceTests {
         #expect(read.last?.feedback == .thumbsUp)
     }
 
+    @Test func readsBackACarousel() async throws {
+        let original: ChatMessage = ChatMessage(
+            role: .agent,
+            type: .carousel,
+            timestamp: Date(timeIntervalSince1970: 1_700_000_000),
+            wiId: "wi-1",
+            content: "Swipe to see more",
+            header: "Best sellers",
+            footer: "Prices include VAT",
+            carousel: [
+                CarouselItem(
+                    title: "Cola",
+                    media: CarouselMedia(kind: .image, url: "https://cdn/cola.jpg", width: 800, height: 600),
+                    buttons: [MessageButton(text: "Add to cart", kind: .postback)]
+                ),
+                CarouselItem(title: "Snacks", media: CarouselMedia(kind: .video, url: "https://cdn/snacks.mp4")),
+            ]
+        )
+
+        let stored: ChatMessage = try await service.insert(original, sessionId: "session-1")
+
+        #expect(try await service.messages(sessionId: "session-1", limit: 10) == [stored])
+        #expect(stored.carousel == original.carousel)
+    }
+
+    @Test func aCarouselThisVersionCannotReadIsLeftOut() async throws {
+        let file: URL = Self.temporaryFile()
+        _ = try await ChatMessageDatabaseService(fileURL: file).insert(message("Hello"), sessionId: "session-1")
+        var database: OpaquePointer?
+        sqlite3_open(file.path, &database)
+        sqlite3_exec(database, "UPDATE chat_message SET carousel = 'not json'", nil, nil, nil)
+        sqlite3_close(database)
+
+        let read: [ChatMessage] = try await ChatMessageDatabaseService(fileURL: file).messages(sessionId: "session-1", limit: 10)
+
+        #expect(read.map(\.content) == ["Hello"])
+        #expect(read.first?.carousel == [])
+    }
+
+    @Test func aFileFromVersionSixKeepsItsMessagesAndTakesCarousels() async throws {
+        let file: URL = Self.temporaryFile()
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        var database: OpaquePointer?
+        sqlite3_open(file.path, &database)
+        sqlite3_exec(database, """
+            CREATE TABLE chat_message (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id TEXT NOT NULL,
+                wi_id TEXT,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL DEFAULT '',
+                type TEXT NOT NULL,
+                status TEXT NOT NULL,
+                timestamp INTEGER NOT NULL,
+                header TEXT,
+                footer TEXT,
+                voice TEXT,
+                image TEXT,
+                buttons TEXT,
+                feedback TEXT,
+                video TEXT
+            );
+            CREATE UNIQUE INDEX index_chat_message_session_wi_id ON chat_message (session_id, wi_id);
+            INSERT INTO chat_message (session_id, role, content, type, status, timestamp, video)
+            VALUES ('session-1', 'AGENT', 'Before', 'video', 'DELIVERED', 1000, '{"mediaURL":"https://cdn/setup.mp4","mimeType":"","fileName":"","byteCount":0,"duration":0}');
+            PRAGMA user_version = 6;
+            """, nil, nil, nil)
+        sqlite3_close(database)
+        let service: ChatMessageDatabaseService = ChatMessageDatabaseService(fileURL: file)
+        let cards: [CarouselItem] = [CarouselItem(title: "Cola")]
+
+        _ = try await service.insert(
+            ChatMessage(role: .agent, type: .carousel, timestamp: Date(timeIntervalSince1970: 2), carousel: cards),
+            sessionId: "session-1"
+        )
+
+        let read: [ChatMessage] = try await service.messages(sessionId: "session-1", limit: 10)
+        #expect(read.map(\.carousel) == [cards, []])
+        #expect(read.last?.content == "Before")
+        #expect(read.last?.video == VideoAttachment(mediaURL: "https://cdn/setup.mp4"))
+    }
+
     @Test func aVoiceNoteThisVersionCannotReadIsLeftOut() async throws {
         let file: URL = Self.temporaryFile()
         _ = try await ChatMessageDatabaseService(fileURL: file).insert(message("Hello"), sessionId: "session-1")
