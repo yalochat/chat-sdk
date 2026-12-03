@@ -5,6 +5,8 @@ import { Err, Ok } from '@domain/common/result';
 import { ChatMessage } from '@domain/models/chat-message/chat-message';
 import {
   ButtonType,
+  CarouselMediaType,
+  type CarouselMessageRequest,
   FeedbackRating,
   MessageRole,
   MessageStatus,
@@ -1284,7 +1286,7 @@ describe('YaloMessageRepositoryRemote', () => {
       });
     });
 
-    it('translates horizontal product frames into ChatMessage.carousel', () => {
+    it('translates horizontal product frames into ChatMessage.productCarousel', () => {
       const { service, emit } = okService();
       const repo = new YaloMessageRepositoryRemote(service, okMedia());
       const callback = vi.fn();
@@ -1301,6 +1303,145 @@ describe('YaloMessageRepositoryRemote', () => {
         type: 'productCarousel',
         role: 'AGENT',
         wiId: 'car-1',
+      });
+    });
+
+    describe('carousel frames', () => {
+      const emitCarousel = (
+        carouselMessageRequest: Partial<CarouselMessageRequest>
+      ): ChatMessage => {
+        const { service, emit } = okService();
+        const repo = new YaloMessageRepositoryRemote(service, okMedia());
+        const callback = vi.fn();
+        repo.subscribeToMessages(callback);
+        emit({
+          id: 'carousel-1',
+          userId: 'u',
+          status: 0,
+          message: {
+            correlationId: '',
+            timestamp: new Date(),
+            carouselMessageRequest: {
+              timestamp: undefined,
+              items: [],
+              ...carouselMessageRequest,
+            },
+          },
+        });
+        return callback.mock.calls[0][0][0] as ChatMessage;
+      };
+
+      it('translates a carousel into a carousel ChatMessage', () => {
+        const message = emitCarousel({
+          header: 'Best sellers',
+          body: 'Swipe to see more',
+          footer: 'Prices include VAT',
+          items: [
+            {
+              title: 'Cola',
+              media: {
+                type: CarouselMediaType.CAROUSEL_MEDIA_TYPE_IMAGE,
+                url: 'https://cdn.example.com/cola.jpg',
+                widthPixels: 800,
+                heightPixels: 600,
+              },
+              buttons: [
+                {
+                  text: 'Add to cart',
+                  buttonType: ButtonType.BUTTON_TYPE_POSTBACK,
+                },
+                {
+                  text: 'View details',
+                  buttonType: ButtonType.BUTTON_TYPE_LINK,
+                  url: 'https://shop.example.com/cola',
+                },
+              ],
+            },
+            {
+              title: 'Promo',
+              media: {
+                type: CarouselMediaType.CAROUSEL_MEDIA_TYPE_VIDEO,
+                url: 'https://cdn.example.com/promo.mp4',
+              },
+              buttons: [],
+            },
+          ],
+        });
+
+        expect(message).toMatchObject({
+          type: 'carousel',
+          role: 'AGENT',
+          wiId: 'carousel-1',
+          header: 'Best sellers',
+          content: 'Swipe to see more',
+          footer: 'Prices include VAT',
+          carouselItems: [
+            {
+              title: 'Cola',
+              media: {
+                type: 'image',
+                url: 'https://cdn.example.com/cola.jpg',
+                widthPixels: 800,
+                heightPixels: 600,
+              },
+              buttons: [
+                { text: 'Add to cart', type: 'postback' },
+                {
+                  text: 'View details',
+                  type: 'link',
+                  url: 'https://shop.example.com/cola',
+                },
+              ],
+            },
+            {
+              title: 'Promo',
+              media: {
+                type: 'video',
+                url: 'https://cdn.example.com/promo.mp4',
+              },
+            },
+          ],
+        });
+      });
+
+      it('drops media without a known type or url', () => {
+        const message = emitCarousel({
+          items: [
+            {
+              title: 'Unknown',
+              media: {
+                type: CarouselMediaType.CAROUSEL_MEDIA_TYPE_UNSPECIFIED,
+                url: 'https://cdn.example.com/a.jpg',
+              },
+              buttons: [],
+            },
+            {
+              title: 'No url',
+              media: {
+                type: CarouselMediaType.CAROUSEL_MEDIA_TYPE_IMAGE,
+                url: '',
+              },
+              buttons: [],
+            },
+            { title: 'No media', media: undefined, buttons: [] },
+          ],
+        });
+
+        expect(message.carouselItems.map((item) => item.media)).toEqual([
+          undefined,
+          undefined,
+          undefined,
+        ]);
+      });
+
+      it('translates an empty carousel without text', () => {
+        const message = emitCarousel({});
+
+        expect(message).toMatchObject({
+          type: 'carousel',
+          content: '',
+          carouselItems: [],
+        });
       });
     });
   });

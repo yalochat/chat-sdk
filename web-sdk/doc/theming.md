@@ -22,6 +22,7 @@ The Webchat SDK exposes CSS custom properties (variables) that let you customize
   - [Feedback buttons](#feedback-buttons)
   - [Message avatars](#message-avatars)
   - [Quick replies](#quick-replies)
+  - [Carousel messages](#carousel-messages)
   - [Product messages](#product-messages)
   - [Product cards](#product-cards)
   - [Product pricing](#product-pricing)
@@ -679,6 +680,39 @@ When `welcomeMessageType` is set to `"verticalQuickReplies"` (see the README con
   /* Padding inside the vertical quick replies welcome message bubble.
      Accepts any valid CSS `padding` shorthand. Defaults to `0`. */
   --yalo-chat-vertical-quick-replies-message-bubble-padding: 0;
+}
+```
+
+### Carousel messages
+
+Carousel cards scroll horizontally. Their buttons use the
+[Message buttons](#message-buttons) variables.
+
+```css
+:root {
+  /* Gap between carousel cards. */
+  --yalo-chat-carousel-gap: 0.75rem;
+
+  /* Background color for carousel cards. */
+  --yalo-chat-carousel-card-background: #ffffff;
+
+  /* Border color for carousel cards. */
+  --yalo-chat-carousel-card-border-color: #dde4ec;
+
+  /* Border radius for carousel cards. */
+  --yalo-chat-carousel-card-border-radius: 1rem;
+
+  /* Padding around the title and buttons of a card. */
+  --yalo-chat-carousel-card-padding: 0.75rem;
+
+  /* Font size of the card title. */
+  --yalo-chat-carousel-card-title-font-size: 1rem;
+
+  /* Font weight of the card title. */
+  --yalo-chat-carousel-card-title-font-weight: 600;
+
+  /* Background shown behind the card image or video while it loads. */
+  --yalo-chat-carousel-media-background: #dde4ec;
 }
 ```
 

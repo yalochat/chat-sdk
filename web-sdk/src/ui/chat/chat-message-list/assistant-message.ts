@@ -10,6 +10,7 @@ import { customElement, property } from 'lit/decorators.js';
 import AssistantMessageController from './assistant-message-controller';
 import { renderMarkdown } from './render-markdown';
 import './attachment-message';
+import './carousel-message';
 import './image-message';
 import './message-avatar';
 import './product-confirmation-message';
@@ -384,6 +385,16 @@ export class AssistantMessage extends LitElement {
             .message=${this.message}
             direction="horizontal"
           ></yalo-chat-product-message>
+        </div>`;
+        break;
+      case 'carousel':
+        body = html`<div class="product-bubble">
+          ${this.message.content
+            ? html`<p>${renderMarkdown(this.message.content)}</p>`
+            : null}
+          <yalo-chat-carousel-message
+            .message=${this.message}
+          ></yalo-chat-carousel-message>
         </div>`;
         break;
       case 'productConfirmation':

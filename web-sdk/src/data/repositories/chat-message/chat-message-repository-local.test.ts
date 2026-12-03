@@ -114,6 +114,34 @@ describe('ChatMessageRepositoryLocal', () => {
       expect((page as Ok<{ data: ChatMessage[] }>).value.data).toHaveLength(1);
     });
 
+    it('keeps the carousel cards when read back', async () => {
+      const carouselItems = [
+        {
+          title: 'Cola',
+          media: {
+            type: 'image' as const,
+            url: 'https://cdn.example.com/cola.jpg',
+            widthPixels: 800,
+            heightPixels: 600,
+          },
+          buttons: [{ text: 'Add to cart', type: 'postback' as const }],
+        },
+      ];
+      await repo.insertChatMessage(
+        ChatMessage.carousel({
+          role: 'AGENT',
+          timestamp: new Date(),
+          header: 'Best sellers',
+          carouselItems,
+        })
+      );
+
+      const page = await repo.getChatMessagePageDesc(null, 10);
+      expect((page as Ok<{ data: ChatMessage[] }>).value.data[0]).toMatchObject(
+        { type: 'carousel', header: 'Best sellers', carouselItems }
+      );
+    });
+
     it('still inserts distinct rows when wiId is undefined', async () => {
       await repo.insertChatMessage(makeMessage());
       await repo.insertChatMessage(makeMessage());

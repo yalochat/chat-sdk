@@ -295,7 +295,7 @@ describe('ChatMessageList', () => {
 
     it('renders productCarousel as a horizontal product-message', async () => {
       const list = await renderList([
-        ChatMessage.carousel({
+        ChatMessage.productCarousel({
           id: 41,
           role: 'AGENT',
           timestamp,
@@ -1237,6 +1237,202 @@ describe('ChatMessageList', () => {
           detail: { role: 'USER', type: 'text', content: 'No' },
         },
       ]);
+    });
+  });
+
+  describe('carousel messages', () => {
+    const carousel = (
+      overrides: Partial<Parameters<typeof ChatMessage.carousel>[0]> = {}
+    ) =>
+      ChatMessage.carousel({
+        id: 9,
+        role: 'AGENT',
+        timestamp,
+        header: 'Best sellers',
+        content: 'Swipe to see more',
+        footer: 'Prices include VAT',
+        carouselItems: [
+          {
+            title: 'Cola',
+            media: {
+              type: 'image',
+              url: tallImage,
+              widthPixels: 4,
+              heightPixels: 3,
+            },
+            buttons: [
+              { text: 'Add to cart', type: 'postback' },
+              { text: 'I want it', type: 'reply' },
+              {
+                text: 'View details',
+                type: 'link',
+                url: 'https://shop.example.com/cola',
+              },
+            ],
+          },
+          {
+            title: 'Promo',
+            media: { type: 'video', url: 'https://cdn.example.com/a.mp4' },
+            buttons: [],
+          },
+          { title: 'Plain', buttons: [] },
+        ],
+        ...overrides,
+      });
+
+    const renderCarousel = async (message: ChatMessage) => {
+      const list = await renderList([message]);
+      const assistant = list.shadowRoot!.querySelector(
+        'yalo-chat-assistant-message'
+      ) as LitElement;
+      await assistant.updateComplete;
+      const element = assistant.shadowRoot!.querySelector(
+        'yalo-chat-carousel-message'
+      ) as LitElement;
+      await element.updateComplete;
+      return { list, assistant, carouselRoot: element.shadowRoot! };
+    };
+
+    it('renders the header, body and footer around the cards', async () => {
+      const { assistant } = await renderCarousel(carousel());
+      const root = assistant.shadowRoot!;
+
+      expect({
+        header: root.querySelector('.header')?.textContent?.trim(),
+        body: root.querySelector('p')?.textContent?.trim(),
+        footer: root.querySelector('.footer')?.textContent?.trim(),
+      }).toMatchObject({
+        header: 'Best sellers',
+        body: 'Swipe to see more',
+        footer: 'Prices include VAT',
+      });
+    });
+
+    it('renders one card per item with its title and media', async () => {
+      const { carouselRoot } = await renderCarousel(carousel());
+
+      const cards = Array.from(carouselRoot.querySelectorAll('.card')).map(
+        (card) => ({
+          title: card.querySelector('.title')?.textContent?.trim(),
+          media: card.querySelector('.media')?.tagName.toLowerCase() ?? null,
+        })
+      );
+      expect(cards).toEqual([
+        { title: 'Cola', media: 'img' },
+        { title: 'Promo', media: 'video' },
+        { title: 'Plain', media: null },
+      ]);
+    });
+
+    it('lays the cards out in a row that scrolls horizontally', async () => {
+      const { carouselRoot } = await renderCarousel(carousel());
+
+      const row = carouselRoot.querySelector('.cards') as HTMLElement;
+      const [first, second] = Array.from(
+        carouselRoot.querySelectorAll('.card')
+      ).map((card) => card.getBoundingClientRect());
+      expect({
+        overflowX: getComputedStyle(row).overflowX,
+        sameRow: first.top === second.top,
+        secondIsRight: second.left > first.left,
+        width: first.width,
+      }).toMatchObject({
+        overflowX: 'auto',
+        sameRow: true,
+        secondIsRight: true,
+        width: 240,
+      });
+    });
+
+    it('gives every media the ratio of the first media with sizes', async () => {
+      const { carouselRoot } = await renderCarousel(carousel());
+
+      const ratios = Array.from(
+        carouselRoot.querySelectorAll<HTMLElement>('.media')
+      ).map((media) => media.style.aspectRatio);
+      expect(ratios).toEqual(['4 / 3', '4 / 3']);
+    });
+
+    it('falls back to a square ratio when no media has sizes', async () => {
+      const { carouselRoot } = await renderCarousel(
+        carousel({
+          carouselItems: [
+            {
+              title: 'Cola',
+              media: { type: 'image', url: tallImage },
+              buttons: [],
+            },
+          ],
+        })
+      );
+
+      const media = carouselRoot.querySelector<HTMLElement>('.media')!;
+      expect(media.style.aspectRatio).toBe('1 / 1');
+    });
+
+    it('sends the text of reply and postback buttons as a reply', async () => {
+      const { list, carouselRoot } = await renderCarousel(carousel());
+      const sent: unknown[] = [];
+      list.addEventListener('yalo-chat-send-text-message', (e) => {
+        sent.push((e as CustomEvent).detail);
+      });
+
+      carouselRoot
+        .querySelectorAll<HTMLButtonElement>('.buttons button')
+        .forEach((button) => {
+          button.click();
+        });
+
+      expect(sent).toMatchObject([
+        { role: 'USER', type: 'text', content: 'Add to cart' },
+        { role: 'USER', type: 'text', content: 'I want it' },
+      ]);
+    });
+
+    it('opens link buttons in a new tab', async () => {
+      const { carouselRoot } = await renderCarousel(carousel());
+
+      const link = carouselRoot.querySelector('.buttons a')!;
+      expect({
+        text: link.textContent?.trim(),
+        href: link.getAttribute('href'),
+        target: link.getAttribute('target'),
+      }).toMatchObject({
+        text: 'View details',
+        href: 'https://shop.example.com/cola',
+        target: '_blank',
+      });
+    });
+
+    it('renders the configured arrow icon on link buttons', async () => {
+      const list = await renderList([carousel()], {
+        icons: { arrowForward: 'https://cdn.example.com/arrow.svg' },
+      });
+      const assistant = list.shadowRoot!.querySelector(
+        'yalo-chat-assistant-message'
+      ) as LitElement;
+      await assistant.updateComplete;
+      const element = assistant.shadowRoot!.querySelector(
+        'yalo-chat-carousel-message'
+      ) as LitElement;
+      await element.updateComplete;
+
+      const icon = element.shadowRoot!.querySelector('.buttons a img');
+      expect(icon?.getAttribute('src')).toBe(
+        'https://cdn.example.com/arrow.svg'
+      );
+    });
+
+    it('renders no cards for an empty carousel', async () => {
+      const { assistant, carouselRoot } = await renderCarousel(
+        carousel({ carouselItems: [], content: '' })
+      );
+
+      expect({
+        cards: carouselRoot.querySelectorAll('.card').length,
+        header: assistant.shadowRoot!.querySelector('.header')?.textContent,
+        body: assistant.shadowRoot!.querySelector('p'),
+      }).toMatchObject({ cards: 0, header: 'Best sellers', body: null });
     });
   });
 
