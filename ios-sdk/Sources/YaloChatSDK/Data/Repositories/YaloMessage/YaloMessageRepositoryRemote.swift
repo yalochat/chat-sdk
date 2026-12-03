@@ -374,7 +374,7 @@ final class YaloMessageRepositoryRemote: YaloMessageRepository {
         return envelope
     }
 
-    /// Text, voice, images and videos so far. Anything else is left out rather than shown empty.
+    /// Text, voice, images, videos and carousels so far. Anything else is left out rather than shown empty.
     private static func chatMessage(from item: PollMessageItem, now: Date) -> ChatMessage? {
         let timestamp: Date = item.hasDate ? item.date.date : now
         let status: ChatMessage.Status = ChatMessage.Status(rawValue: item.status) ?? .delivered
@@ -449,9 +449,46 @@ final class YaloMessageRepositoryRemote: YaloMessageRepository {
                     duration: request.content.duration
                 )
             )
+        case .carouselMessageRequest(let request):
+            return ChatMessage(
+                role: .agent,
+                type: .carousel,
+                timestamp: timestamp,
+                wiId: item.id,
+                content: request.hasBody ? request.body : "",
+                status: status,
+                header: request.hasHeader ? request.header : nil,
+                footer: request.hasFooter ? request.footer : nil,
+                carousel: request.items.map { wire in
+                    CarouselItem(title: wire.title, media: Self.media(wire), buttons: wire.buttons.map(Self.button))
+                }
+            )
         default:
             return nil
         }
+    }
+
+    /// A media this SDK cannot draw, or one with no address, leaves the card
+    /// without media, which keeps the whole carousel from being drawn.
+    private static func media(_ item: Yalo_ExternalChannel_InApp_Sdk_V2_CarouselItem) -> CarouselMedia? {
+        guard item.hasMedia, !item.media.url.isEmpty else {
+            return nil
+        }
+        let kind: CarouselMedia.Kind
+        switch item.media.type {
+        case .image:
+            kind = .image
+        case .video:
+            kind = .video
+        default:
+            return nil
+        }
+        return CarouselMedia(
+            kind: kind,
+            url: item.media.url,
+            width: item.media.hasWidthPixels ? Int(item.media.widthPixels) : nil,
+            height: item.media.hasHeightPixels ? Int(item.media.heightPixels) : nil
+        )
     }
 
     /// A kind this SDK does not know reads back as a reply, the one thing

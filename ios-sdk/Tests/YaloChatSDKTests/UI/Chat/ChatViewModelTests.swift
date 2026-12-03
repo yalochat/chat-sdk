@@ -636,6 +636,75 @@ struct ChatViewModelTests {
         running.cancel()
     }
 
+    /// A carousel whose cards all offer the same two buttons, as product cards do.
+    private func sameButtonCarousel() -> ChatMessage {
+        let card: CarouselItem = CarouselItem(
+            title: "Cola",
+            media: CarouselMedia(kind: .image, url: "https://example.com/cola.jpg"),
+            buttons: [
+                MessageButton(text: "Add to cart", kind: .postback),
+                MessageButton(text: "View details", kind: .link, url: "https://example.com"),
+            ]
+        )
+        return ChatMessage(
+            role: .agent,
+            type: .carousel,
+            timestamp: Self.now.addingTimeInterval(-60),
+            wiId: "wi-1",
+            carousel: [card, card, card]
+        )
+    }
+
+    /// Where the selected card buttons are, as (card, label), in storage and on screen.
+    private func selectedCards(_ viewModel: ChatViewModel) async throws -> (stored: [[String]], shown: [[String]]) {
+        let stored: ChatMessage = try #require(try await storage.messages(sessionId: "session-1", limit: 10).last)
+        let shown: ChatMessage = try #require(viewModel.messages.first)
+        let picked: (ChatMessage) -> [[String]] = { message in
+            message.carousel.map { item in item.buttons.filter(\.selected).map(\.text) }
+        }
+        return (picked(stored), picked(shown))
+    }
+
+    @Test func tappingACarouselButtonSelectsItOnlyOnItsCard() async throws {
+        let (viewModel, running): (ChatViewModel, Task<Void, Never>) = await ratingViewModel(sameButtonCarousel())
+        let message: ChatMessage = try #require(viewModel.messages.first)
+
+        await viewModel.tap(message.carousel[1].buttons[0], card: 1, on: message)
+
+        let picked: (stored: [[String]], shown: [[String]]) = try await selectedCards(viewModel)
+        #expect(picked.stored == [[], ["Add to cart"], []])
+        #expect(picked.shown == [[], ["Add to cart"], []])
+        #expect(channel.sent.map(\.content) == ["Add to cart"])
+        running.cancel()
+    }
+
+    @Test func tappingAnotherCarouselButtonMovesTheSelection() async throws {
+        let (viewModel, running): (ChatViewModel, Task<Void, Never>) = await ratingViewModel(sameButtonCarousel())
+
+        let first: ChatMessage = try #require(viewModel.messages.first)
+        await viewModel.tap(first.carousel[0].buttons[0], card: 0, on: first)
+        let again: ChatMessage = try #require(viewModel.messages.first)
+        await viewModel.tap(again.carousel[2].buttons[0], card: 2, on: again)
+
+        let picked: (stored: [[String]], shown: [[String]]) = try await selectedCards(viewModel)
+        #expect(picked.stored == [[], [], ["Add to cart"]])
+        #expect(picked.shown == [[], [], ["Add to cart"]])
+        #expect(channel.sent.map(\.content) == ["Add to cart", "Add to cart"])
+        running.cancel()
+    }
+
+    @Test func tappingACarouselLinkSelectsNothing() async throws {
+        let (viewModel, running): (ChatViewModel, Task<Void, Never>) = await ratingViewModel(sameButtonCarousel())
+        let message: ChatMessage = try #require(viewModel.messages.first)
+
+        await viewModel.tap(message.carousel[0].buttons[1], card: 0, on: message)
+
+        let picked: (stored: [[String]], shown: [[String]]) = try await selectedCards(viewModel)
+        #expect(picked.stored == [[], [], []])
+        #expect(picked.shown == [[], [], []])
+        running.cancel()
+    }
+
     @Test(arguments: [MessageButton(text: "Our site", kind: .link), MessageButton(text: "Yes")])
     func tappingAnythingButAPostbackSelectsNothing(button: MessageButton) async throws {
         let (viewModel, running): (ChatViewModel, Task<Void, Never>) = await ratingViewModel(postbacks(["Menu"]))

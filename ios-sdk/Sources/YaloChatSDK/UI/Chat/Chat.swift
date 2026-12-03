@@ -103,6 +103,11 @@ public struct Chat<Avatar: View>: View {
                         await viewModel.tap(button, on: message)
                     }
                 },
+                onTapCarouselButton: { message, card, button in
+                    Task {
+                        await viewModel.tap(button, card: card, on: message)
+                    }
+                },
                 playback: viewModel.playback,
                 onToggleVoiceMessage: { message in
                     Task {

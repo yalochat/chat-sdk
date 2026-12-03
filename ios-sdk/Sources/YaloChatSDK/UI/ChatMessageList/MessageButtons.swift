@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The buttons a message keeps, stacked one per line. With `fillsWidth` each is
 /// the full width of the message, so a long text is never cut short, and
-/// without it each is as wide as its text.
+/// without it each is as wide as its text. With `labelCharacters` a label is
+/// cut to that many characters on a single line; a tap still says it in full.
 ///
 /// A link opens its address outside the chat and carries an arrow to say so.
 /// Every other button, a link with no address included, says its text back to
@@ -12,6 +13,7 @@ import SwiftUI
 struct MessageButtons: View {
     let buttons: [MessageButton]
     var fillsWidth: Bool = true
+    var labelCharacters: Int? = nil
     var onTap: (MessageButton) -> Void = { _ in }
     @Environment(\.chatTheme) private var theme: ChatTheme
     @Environment(\.openURL) private var openURL: OpenURLAction
@@ -21,7 +23,7 @@ struct MessageButtons: View {
             // Texts can repeat, so a button is told apart by where it sits.
             ForEach(Array(buttons.enumerated()), id: \.offset) { _, button in
                 let url: URL? = button.kind == .link ? button.url.flatMap(URL.init(string:)) : nil
-                let isSelected: Bool = button.kind == .postback && button.selected
+                let isSelected: Bool = button.kind != .link && button.selected
                 Button {
                     if let url {
                         openURL(url)
@@ -30,8 +32,14 @@ struct MessageButtons: View {
                     }
                 } label: {
                     HStack(spacing: 8) {
-                        Text(verbatim: button.text)
-                            .multilineTextAlignment(.center)
+                        if let labelCharacters {
+                            Text(verbatim: CarouselLimits.truncated(button.text, to: labelCharacters))
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        } else {
+                            Text(verbatim: button.text)
+                                .multilineTextAlignment(.center)
+                        }
                         if url != nil {
                             Image(systemName: "arrow.forward")
                                 .imageScale(.small)

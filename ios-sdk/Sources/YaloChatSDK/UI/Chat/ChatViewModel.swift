@@ -240,6 +240,37 @@ final class ChatViewModel: ObservableObject {
         await sendText(button.text)
     }
 
+    /// Says a carousel card button back to the channel, as if the person had
+    /// typed it. Cards often share labels, so only the tapped button on the
+    /// tapped card stays selected, and it is the only one in the carousel.
+    func tap(_ button: MessageButton, card: Int, on message: ChatMessage) async {
+        if
+            button.kind != .link,
+            let id = message.id,
+            let index = messages.firstIndex(where: { stored in stored.id == id })
+        {
+            let carousel: [CarouselItem] = messages[index].carousel.enumerated().map { position, item in
+                var marked: CarouselItem = item
+                marked.buttons = item.buttons.map { candidate in
+                    var candidate: MessageButton = candidate
+                    let isTapped: Bool = position == card && candidate == button
+                    candidate.selected = isTapped
+                    return candidate
+                }
+                return marked
+            }
+            if carousel != messages[index].carousel {
+                messages[index].carousel = carousel
+                do {
+                    try await chatMessages.setCarousel(carousel, id: id)
+                } catch {
+                    log.error("could not keep the tapped carousel button", error: error)
+                }
+            }
+        }
+        await sendText(button.text)
+    }
+
     private func sendText(_ text: String) async {
         let written: ChatMessage = ChatMessage(role: .user, type: .text, timestamp: now(), content: text)
         guard let stored = try? await chatMessages.insert(written, sessionId: sessionId) else {

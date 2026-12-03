@@ -58,6 +58,9 @@ public struct ChatTheme: Sendable, Equatable {
     public var userMessagePadding: EdgeInsets
     public var assistantMessagePadding: EdgeInsets
     public var feedbackButtonColor: Color?
+    public var carouselCardBackground: Color
+    public var onCarouselCardBackground: Color
+    public var carouselCardBorderColor: Color
 
     public init(
         background: Color = Color(.systemBackground),
@@ -107,7 +110,10 @@ public struct ChatTheme: Sendable, Equatable {
         inputPlaceholderColor: Color = Color(.placeholderText),
         userMessagePadding: EdgeInsets = EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16),
         assistantMessagePadding: EdgeInsets = EdgeInsets(),
-        feedbackButtonColor: Color? = nil
+        feedbackButtonColor: Color? = nil,
+        carouselCardBackground: Color = Color(.systemBackground),
+        onCarouselCardBackground: Color = Color(.label),
+        carouselCardBorderColor: Color = Color(.separator)
     ) {
         self.background = background
         self.headerBackground = headerBackground
@@ -153,6 +159,9 @@ public struct ChatTheme: Sendable, Equatable {
         self.userMessagePadding = userMessagePadding
         self.assistantMessagePadding = assistantMessagePadding
         self.feedbackButtonColor = feedbackButtonColor
+        self.carouselCardBackground = carouselCardBackground
+        self.onCarouselCardBackground = onCarouselCardBackground
+        self.carouselCardBorderColor = carouselCardBorderColor
     }
 }
 

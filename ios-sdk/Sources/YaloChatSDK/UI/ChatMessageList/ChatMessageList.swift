@@ -22,6 +22,7 @@ struct ChatMessageList: View {
     var avatar: AnyView?
     var onTapButton: (MessageButton) -> Void = { _ in }
     var onTapAction: (ChatMessage, MessageButton) -> Void = { _, _ in }
+    var onTapCarouselButton: (ChatMessage, Int, MessageButton) -> Void = { _, _, _ in }
     var playback: VoicePlayback?
     var onToggleVoiceMessage: (ChatMessage) -> Void = { _ in }
     var cachedImage: (ChatMessage) -> UIImage? = { _ in nil }
@@ -105,6 +106,44 @@ struct ChatMessageList: View {
         }
     }
 
+    /// A carousel: its header and body in a bubble when it has them, then its
+    /// cards, then its footer. A tapped card button stays selected, like a postback.
+    private func carousel(_ message: ChatMessage, tail: CGSize?, timestamp: Date?) -> some View {
+        let hasBubble: Bool = message.header != nil || !message.content.isEmpty
+        return VStack(alignment: .leading, spacing: 8) {
+            if hasBubble {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let header = message.header {
+                        Text(verbatim: header)
+                            .font(theme.font(.headline))
+                    }
+                    if !message.content.isEmpty {
+                        Text(markdown(message.shownCarouselBody, theme: theme))
+                    }
+                }
+                .foregroundStyle(theme.onAssistantMessageBackground)
+                .assistantMessageBox(theme, tail: tail, timestamp: timestamp) {
+                    EmptyView()
+                }
+            }
+            if message.isCompleteCarousel {
+                CarouselMessage(message: message, loadImage: loadImage, loadVideo: loadVideo) { card, button in
+                    onTapCarouselButton(message, card, button)
+                }
+            }
+            if let footer = message.footer {
+                Text(verbatim: footer)
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+            }
+            if !hasBubble, let timestamp {
+                MessageTimestamp(date: timestamp)
+            }
+        }
+        .accessibilityIdentifier("yalo-chat-agent-message")
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     var body: some View {
         let hiddenAvatars: Set<Int64> = hiddenAvatarIds
         let startsDay: Set<Int64> = startsDayIds
@@ -172,6 +211,15 @@ struct ChatMessageList: View {
                                         .accessibilityIdentifier("yalo-chat-agent-message")
                                         .padding(.trailing, isWelcome ? 0 : 48)
                                         .frame(maxWidth: .infinity, alignment: isWelcome ? .center : .leading)
+                                    case (.agent, .carousel, _) where !message.isCompleteCarousel:
+                                        UnsupportedMessage()
+                                            .assistantMessageBox(theme, tail: tail, timestamp: timestamp) {
+                                                EmptyView()
+                                            }
+                                            .accessibilityIdentifier("yalo-chat-agent-message")
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                    case (.agent, .carousel, _):
+                                        carousel(message, tail: tail, timestamp: timestamp)
                                     case (.user, _, let note?):
                                         VoiceMessage(
                                             note: note,

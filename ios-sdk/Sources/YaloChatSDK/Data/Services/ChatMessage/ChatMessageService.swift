@@ -27,6 +27,9 @@ protocol ChatMessageService: Sendable {
     /// Replaces the buttons of the message of row `id`.
     func setButtons(_ buttons: [MessageButton], id: Int64) async throws
 
+    /// Replaces the carousel cards of the message of row `id`.
+    func setCarousel(_ carousel: [CarouselItem], id: Int64) async throws
+
     /// Forgets every message of `sessionIds`. Sessions with nothing stored are no error.
     func deleteSessions(_ sessionIds: [String]) async throws
 
