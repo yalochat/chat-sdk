@@ -191,6 +191,25 @@ class ThemeOverridesTest {
     }
 
     @Test
+    fun `reads the carousel card colors`() {
+        val json = JSONObject()
+        listOf("carouselCardBackground", "onCarouselCardBackground", "carouselCardBorderColor").forEach { key ->
+            json.put(key, -16777216)
+        }
+
+        val theme = base.overriddenBy(json)
+
+        assertEquals(
+            base.copy(
+                carouselCardBackground = Color.Black,
+                onCarouselCardBackground = Color.Black,
+                carouselCardBorderColor = Color.Black,
+            ),
+            theme,
+        )
+    }
+
+    @Test
     fun `reads the tail size as points`() {
         val theme = base.overriddenBy(JSONObject("""{"messageTailSize":{"width":48,"height":24}}"""))
 
