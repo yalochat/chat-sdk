@@ -30,6 +30,7 @@ internal enum class MessageType(val wireName: String) {
     Video("video"),
     Attachment("attachment"),
     ChatStatus("chat-status"),
+    Carousel("carousel"),
     Unknown("unknown"),
     ;
 
@@ -112,6 +113,9 @@ internal data class MessageButton(
  * the picture a [MessageType.Image] message carries. Each is null for every
  * other kind.
  *
+ * [carousel] holds the cards of a [MessageType.Carousel] message, whose body is
+ * [content], and is empty for every other kind.
+ *
  * [feedback] is what the person rated an agent message, null until they do.
  */
 internal data class ChatMessage(
@@ -128,6 +132,7 @@ internal data class ChatMessage(
     val voice: VoiceNote? = null,
     val image: ImageAttachment? = null,
     val video: VideoAttachment? = null,
+    val carousel: List<CarouselItem> = emptyList(),
     val feedback: FeedbackRating? = null,
 )
 

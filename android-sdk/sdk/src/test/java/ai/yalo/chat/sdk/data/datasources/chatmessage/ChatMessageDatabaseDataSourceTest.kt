@@ -86,6 +86,23 @@ class ChatMessageDatabaseDataSourceTest {
         database.close()
     }
 
+    @Test
+    fun givesAnOlderConversationSomewhereToKeepItsCarousels() {
+        val database = versionOneDatabase()
+
+        dataSource.onUpgrade(database, 1, ChatMessageDatabaseDataSource.VERSION)
+
+        database.insertOrThrow(
+            ChatMessageDatabaseDataSource.MESSAGE_TABLE,
+            null,
+            row("A carousel").apply {
+                put(ChatMessageDatabaseDataSource.COLUMN_CAROUSEL, """[{"title":"Cola"}]""")
+            },
+        )
+        assertEquals(listOf("Hello", "A carousel"), storedContent(database))
+        database.close()
+    }
+
     /** The schema as it was before messages could carry buttons. */
     private fun versionOneDatabase(): SQLiteDatabase = SQLiteDatabase.create(null).apply {
         execSQL(

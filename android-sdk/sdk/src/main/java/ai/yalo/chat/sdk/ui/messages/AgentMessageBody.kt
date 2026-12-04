@@ -4,6 +4,8 @@ package ai.yalo.chat.sdk.ui.messages
 import ai.yalo.chat.sdk.data.repositories.voice.VoicePlayback
 import ai.yalo.chat.sdk.domain.models.ChatMessage
 import ai.yalo.chat.sdk.domain.models.MessageType
+import ai.yalo.chat.sdk.domain.models.isDrawable
+import ai.yalo.chat.sdk.ui.carousel.CarouselBubbleBody
 import ai.yalo.chat.sdk.ui.images.ImageMessageBody
 import ai.yalo.chat.sdk.ui.messages.markdown.MarkdownText
 import ai.yalo.chat.sdk.ui.videos.VideoMessageBody
@@ -52,6 +54,12 @@ internal fun AgentMessageBody(
             loadVideo = loadVideo,
             modifier = modifier,
         )
+
+        MessageType.Carousel -> if (message.carousel.isDrawable) {
+            CarouselBubbleBody(message = message, modifier = modifier)
+        } else {
+            UnsupportedMessageBody(modifier = modifier)
+        }
 
         else -> UnsupportedMessageBody(modifier = modifier)
     }

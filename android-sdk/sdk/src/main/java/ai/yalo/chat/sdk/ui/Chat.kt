@@ -1,6 +1,8 @@
 // Copyright (c) Yalochat, Inc. All rights reserved.
 package ai.yalo.chat.sdk.ui
 
+import ai.yalo.chat.sdk.domain.models.CarouselMedia
+import ai.yalo.chat.sdk.ui.carousel.CarouselMediaPreview
 import ai.yalo.chat.sdk.AvatarDisplay
 import ai.yalo.chat.sdk.MessageButtonsPosition
 import ai.yalo.chat.sdk.ImageSource
@@ -174,6 +176,8 @@ public fun Chat(
             onPickImage = pickImage,
             loadImage = viewModel::imageOf,
             loadVideo = viewModel::videoOf,
+            loadCarouselMedia = viewModel::carouselMediaOf,
+            onCarouselButton = viewModel::onCarouselButton,
             hideFeedbackButtons = client.config.hideFeedbackButtons,
             onFeedback = viewModel::onFeedback,
             texts = client.config.texts,
@@ -328,6 +332,8 @@ internal fun ChatLayout(
     onPickImage: () -> Unit = {},
     loadImage: suspend (ChatMessage) -> ImageBitmap? = { null },
     loadVideo: suspend (ChatMessage) -> VideoPreview? = { null },
+    loadCarouselMedia: suspend (CarouselMedia) -> CarouselMediaPreview? = { null },
+    onCarouselButton: (ChatMessage, Int, MessageButton) -> Unit = { _, _, _ -> },
     hideFeedbackButtons: Boolean = false,
     onFeedback: (ChatMessage, FeedbackRating) -> Unit = { _, _ -> },
     texts: YaloChatTexts = YaloChatTexts(),
@@ -364,6 +370,8 @@ internal fun ChatLayout(
                 onVoiceMessageToggled = onVoiceMessageToggled,
                 loadImage = loadImage,
                 loadVideo = loadVideo,
+                loadCarouselMedia = loadCarouselMedia,
+                onCarouselButton = onCarouselButton,
                 onFeedback = onFeedback.takeUnless { hideFeedbackButtons },
                 userAvatar = userAvatar,
                 assistantAvatar = assistantAvatar,

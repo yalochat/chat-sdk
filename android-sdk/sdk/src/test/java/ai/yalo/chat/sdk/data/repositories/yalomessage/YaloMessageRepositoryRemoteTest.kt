@@ -8,6 +8,8 @@ import ai.yalo.chat.sdk.data.datasources.message.YaloMessageDataSource
 import ai.yalo.chat.sdk.data.datasources.message.timestampOf
 import ai.yalo.chat.sdk.data.datasources.message.toEpochMillis
 import ai.yalo.chat.sdk.data.repositories.token.FakeTokenRepository
+import ai.yalo.chat.sdk.domain.models.CarouselMedia
+import ai.yalo.chat.sdk.domain.models.CarouselMediaType
 import ai.yalo.chat.sdk.domain.models.ChatMessage
 import ai.yalo.chat.sdk.domain.models.CommandRequest
 import ai.yalo.chat.sdk.domain.models.FeedbackRating
@@ -21,6 +23,10 @@ import ai.yalo.chat.sdk.domain.models.VoiceNote
 import ai.yalo.chat.sdk.internal.proto.v2.AttachmentMessageRequest
 import ai.yalo.chat.sdk.internal.proto.v2.Button
 import ai.yalo.chat.sdk.internal.proto.v2.ButtonType
+import ai.yalo.chat.sdk.internal.proto.v2.CarouselMessageRequest
+import ai.yalo.chat.sdk.internal.proto.v2.CarouselItem as WireCarouselItem
+import ai.yalo.chat.sdk.internal.proto.v2.CarouselMedia as WireCarouselMedia
+import ai.yalo.chat.sdk.internal.proto.v2.CarouselMediaType as WireCarouselMediaType
 import ai.yalo.chat.sdk.internal.proto.v2.ChatStatusRequest
 import ai.yalo.chat.sdk.internal.proto.v2.CustomCommandRequest
 import ai.yalo.chat.sdk.internal.proto.v2.GetCartRequest
@@ -321,6 +327,57 @@ class YaloMessageRepositoryRemoteTest {
 
         assertEquals("Support", received.single().header)
         assertEquals("Powered by Yalo", received.single().footer)
+    }
+
+    @Test
+    fun readsACarouselTheChannelSent() = runTest(scheduler) {
+        val received = received(pollItem(carouselMessage())).single()
+
+        assertEquals(MessageType.Carousel, received.type)
+        assertEquals("Our best sellers", received.header)
+        assertEquals("Swipe to see more", received.content)
+        assertEquals("Prices include VAT", received.footer)
+        assertEquals(listOf("Cola", "Promo"), received.carousel.map { card -> card.title })
+    }
+
+    @Test
+    fun readsTheMediaAndButtonsOfEveryCarouselCard() = runTest(scheduler) {
+        val cards = received(pollItem(carouselMessage())).single().carousel
+
+        assertEquals(
+            CarouselMedia(CarouselMediaType.Image, "https://cdn.example.com/cola.jpg", 800, 600),
+            cards[0].media,
+        )
+        assertEquals(CarouselMedia(CarouselMediaType.Video, "https://cdn.example.com/promo.mp4"), cards[1].media)
+        assertEquals(
+            listOf(MessageButtonType.Postback, MessageButtonType.Link),
+            cards[0].buttons.map { button -> button.type },
+        )
+        assertEquals("https://shop.example.com/p/1", cards[0].buttons[1].url)
+    }
+
+    @Test
+    fun leavesOutCarouselMediaThisSdkCannotShow() = runTest(scheduler) {
+        val message = SdkMessage(
+            carousel_message_request = CarouselMessageRequest(
+                items = listOf(
+                    WireCarouselItem(title = "Unknown", media = WireCarouselMedia(url = "https://cdn.example.com/x")),
+                    WireCarouselItem(title = "No address", media = WireCarouselMedia(type = WireCarouselMediaType.CAROUSEL_MEDIA_TYPE_IMAGE)),
+                ),
+            ),
+        )
+
+        val cards = received(pollItem(message)).single().carousel
+
+        assertEquals(listOf(null, null), cards.map { card -> card.media })
+    }
+
+    @Test
+    fun readsACarouselWithNoCards() = runTest(scheduler) {
+        val received = received(pollItem(SdkMessage(carousel_message_request = CarouselMessageRequest()))).single()
+
+        assertEquals(MessageType.Carousel, received.type)
+        assertTrue(received.carousel.isEmpty())
     }
 
     @Test
@@ -1107,6 +1164,36 @@ class YaloMessageRepositoryRemoteTest {
             header_ = header,
             footer = footer,
             buttons = buttons,
+        ),
+    )
+
+    private fun carouselMessage(): SdkMessage = SdkMessage(
+        carousel_message_request = CarouselMessageRequest(
+            header_ = "Our best sellers",
+            body = "Swipe to see more",
+            footer = "Prices include VAT",
+            items = listOf(
+                WireCarouselItem(
+                    title = "Cola",
+                    media = WireCarouselMedia(
+                        type = WireCarouselMediaType.CAROUSEL_MEDIA_TYPE_IMAGE,
+                        url = "https://cdn.example.com/cola.jpg",
+                        width_pixels = 800,
+                        height_pixels = 600,
+                    ),
+                    buttons = listOf(
+                        Button(text = "Add to cart", button_type = ButtonType.BUTTON_TYPE_POSTBACK),
+                        Button(text = "View", button_type = ButtonType.BUTTON_TYPE_LINK, url = "https://shop.example.com/p/1"),
+                    ),
+                ),
+                WireCarouselItem(
+                    title = "Promo",
+                    media = WireCarouselMedia(
+                        type = WireCarouselMediaType.CAROUSEL_MEDIA_TYPE_VIDEO,
+                        url = "https://cdn.example.com/promo.mp4",
+                    ),
+                ),
+            ),
         ),
     )
 
