@@ -319,6 +319,9 @@ func chatTheme(of json: String) -> ChatTheme {
     ("onUserAvatarBackground", \.onUserAvatarBackground),
     ("assistantAvatarBackground", \.assistantAvatarBackground),
     ("onAssistantAvatarBackground", \.onAssistantAvatarBackground),
+    ("carouselCardBackground", \.carouselCardBackground),
+    ("onCarouselCardBackground", \.onCarouselCardBackground),
+    ("carouselCardBorderColor", \.carouselCardBorderColor),
   ]
   let optionalColors: [(String, WritableKeyPath<ChatTheme, Color?>)] = [
     ("selectedPostbackBorderColor", \.selectedPostbackBorderColor),

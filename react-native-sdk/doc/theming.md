@@ -18,6 +18,7 @@ Every value is optional. Anything left out keeps the platform default, which fol
   - [Messages](#messages)
   - [Quick replies](#quick-replies)
   - [Message buttons](#message-buttons)
+  - [Carousels](#carousels)
   - [Typing indicator](#typing-indicator)
 - [Light and dark](#light-and-dark)
 - [Full theming example](#full-theming-example)
@@ -128,6 +129,14 @@ These paint the buttons stacked under a message, both the ones that answer the c
 - **`onPostbackBackground`** (color): Color of the text on a button. Defaults to the Material `onSurface` color on Android and the system label color on iOS.
 - **`postbackBorderColor`** (color): Color of the line around a button. Defaults to the Material `outline` color on Android and the system separator color on iOS.
 - **`postbackShape`** (shape): Shape of a button. Defaults to corners rounded by 8 points.
+
+### Carousels
+
+These paint the cards of a carousel message. Their buttons use the message button values above, and the one the person tapped is highlighted with the `selectedPostback*` values.
+
+- **`carouselCardBackground`** (color): Background of a card. Defaults to the Material `surface` color on Android and the system background color on iOS.
+- **`onCarouselCardBackground`** (color): Color of the title on a card. Defaults to the Material `onSurface` color on Android and the system label color on iOS.
+- **`carouselCardBorderColor`** (color): Color of the line around a card. Defaults to the Material `outlineVariant` color on Android and the system separator color on iOS.
 - **`selectedPostbackBackground`** (color): Background of the button the person tapped last. Defaults to the Material `secondaryContainer` color on Android and the system tertiary fill color on iOS.
 - **`onSelectedPostbackBackground`** (color): Color of the text on the button the person tapped last. Defaults to the Material `onSecondaryContainer` color on Android and the system label color on iOS.
 - **`selectedPostbackBorderColor`** (color): Color of the line around the button the person tapped last. Left out, it keeps `postbackBorderColor`.
