@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.10.0](https://github.com/yalochat/chat-sdk/tree/1.10.0) (2026-12-04)
+
+[Full Changelog](https://github.com/yalochat/chat-sdk/compare/proto/bindings/go/v2.8.0...1.10.0)
+
+**Merged pull requests:**
+
+- feat\(ios-sdk\): Add carousel messages [\#425](https://github.com/yalochat/chat-sdk/pull/425) ([rodrigocusto](https://github.com/rodrigocusto))
+- feat\(web-sdk\): Add carousel messages [\#423](https://github.com/yalochat/chat-sdk/pull/423) ([rodrigocusto](https://github.com/rodrigocusto))
+
 ## [1.1.0](https://github.com/yalochat/chat-sdk/tree/1.1.0) (2026-12-07)
 
 [Full Changelog](https://github.com/yalochat/chat-sdk/compare/android-sdk/v1.9.0...1.1.0)
