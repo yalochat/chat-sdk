@@ -119,11 +119,14 @@ export default class ChatMessageList extends LitElement {
     }
 
     .writing-loader {
+      padding-left: 1rem;
+      margin: var(--yalo-chat-writing-loader-margin, 0);
+    }
+
+    .writing-row {
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      padding-left: 1rem;
-      margin: var(--yalo-chat-writing-loader-margin, 0);
     }
 
     /* Drawn like an assistant message bubble, so a theme that styles
@@ -137,15 +140,16 @@ export default class ChatMessageList extends LitElement {
       border-radius: var(--yalo-chat-assistant-message-border-radius, 0);
     }
 
-    .writing-loader.with-avatar {
-      padding-left: 0.5rem;
+    /* Same offset as the avatar of an assistant message. */
+    .writing-loader.with-avatar .writing-row {
+      padding: var(--yalo-chat-assistant-message-padding, 0 0 0 0.5rem);
     }
 
-    .writing-loader.avatar-below {
+    .writing-loader.avatar-below .writing-row {
       align-items: flex-end;
     }
 
-    .writing-loader.avatar-below > :last-child {
+    .writing-loader.avatar-below .writing-bubble {
       margin-bottom: var(--yalo-chat-avatar-size, 2rem);
     }
 
@@ -318,27 +322,29 @@ export default class ChatMessageList extends LitElement {
                 : ''}"
               role="status"
             >
-              ${writingAvatar
-                ? html`<yalo-chat-message-avatar
-                    sender="assistant"
-                    .avatar=${writingAvatar}
-                  ></yalo-chat-message-avatar>`
-                : nothing}
-              <div class="writing-bubble">
-                ${this.config.typingIndicatorType === 'text'
-                  ? html`<span class="writing-text"
-                      ><span class="visually-hidden">${writingText}</span
-                      >${Array.from(writingText).map(
-                        (token, index) =>
-                          html`<span
-                            class="writing-token"
-                            aria-hidden="true"
-                            style="--_token-index: ${index}"
-                            >${token}</span
-                          >`
-                      )}</span
-                    >`
-                  : html`<span class="dot-loader"></span>`}
+              <div class="writing-row">
+                ${writingAvatar
+                  ? html`<yalo-chat-message-avatar
+                      sender="assistant"
+                      .avatar=${writingAvatar}
+                    ></yalo-chat-message-avatar>`
+                  : nothing}
+                <div class="writing-bubble">
+                  ${this.config.typingIndicatorType === 'text'
+                    ? html`<span class="writing-text"
+                        ><span class="visually-hidden">${writingText}</span
+                        >${Array.from(writingText).map(
+                          (token, index) =>
+                            html`<span
+                              class="writing-token"
+                              aria-hidden="true"
+                              style="--_token-index: ${index}"
+                              >${token}</span
+                            >`
+                        )}</span
+                      >`
+                    : html`<span class="dot-loader"></span>`}
+                </div>
               </div>
             </li>`
           : nothing}
