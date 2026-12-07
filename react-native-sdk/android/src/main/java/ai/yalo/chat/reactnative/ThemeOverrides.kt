@@ -67,6 +67,9 @@ internal fun ChatTheme.overriddenBy(
     onUserAvatarBackground = theme.color("onUserAvatarBackground") ?: onUserAvatarBackground,
     assistantAvatarBackground = theme.color("assistantAvatarBackground") ?: assistantAvatarBackground,
     onAssistantAvatarBackground = theme.color("onAssistantAvatarBackground") ?: onAssistantAvatarBackground,
+    carouselCardBackground = theme.color("carouselCardBackground") ?: carouselCardBackground,
+    onCarouselCardBackground = theme.color("onCarouselCardBackground") ?: onCarouselCardBackground,
+    carouselCardBorderColor = theme.color("carouselCardBorderColor") ?: carouselCardBorderColor,
     messageTailSize = theme.dpSize("messageTailSize") ?: messageTailSize,
     fontFamily = theme.optString("fontFamily").takeIf { it.isNotEmpty() }?.let(fontFamilyOf) ?: fontFamily,
 )

@@ -2,6 +2,9 @@
 package ai.yalo.chat.sdk.data.repositories.chatmessage
 
 import ai.yalo.chat.sdk.data.datasources.chatmessage.ChatMessageDatabaseDataSource
+import ai.yalo.chat.sdk.domain.models.CarouselItem
+import ai.yalo.chat.sdk.domain.models.CarouselMedia
+import ai.yalo.chat.sdk.domain.models.CarouselMediaType
 import ai.yalo.chat.sdk.domain.models.ChatMessage
 import ai.yalo.chat.sdk.domain.models.FeedbackRating
 import ai.yalo.chat.sdk.domain.models.ImageAttachment
@@ -412,6 +415,34 @@ class ChatMessageRepositoryLocalTest {
         repository.updateButtons(stored.id!!, buttons).getOrThrow()
 
         assertEquals(buttons, repository.messages().getOrThrow().single().buttons)
+    }
+
+    @Test
+    fun readsBackTheCardsACarouselCarries() = runBlocking {
+        val repository = repository()
+        val cards = listOf(
+            CarouselItem(
+                title = "Cola",
+                media = CarouselMedia(CarouselMediaType.Image, "https://cdn.example.com/cola.jpg", 800, 600),
+                buttons = listOf(MessageButton(text = "Add to cart", type = MessageButtonType.Postback)),
+            ),
+        )
+        repository.insert(agentMessage("Our best sellers", wiId = "wi-1").copy(type = MessageType.Carousel, carousel = cards))
+
+        assertEquals(cards, repository.messages().getOrThrow().single().carousel)
+    }
+
+    @Test
+    fun readsBackTheCardsACarouselWasGivenLater() = runBlocking {
+        val repository = repository()
+        val stored = repository.insert(agentMessage("Our best sellers", wiId = "wi-1")).getOrThrow()
+        val cards = listOf(
+            CarouselItem(title = "Cola", buttons = listOf(MessageButton(text = "Add to cart", selected = true))),
+        )
+
+        repository.updateCarousel(stored.id!!, cards).getOrThrow()
+
+        assertEquals(cards, repository.messages().getOrThrow().single().carousel)
     }
 
     @Test

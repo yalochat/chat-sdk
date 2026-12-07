@@ -83,6 +83,9 @@ public data class ChatTheme(
     public val userMessagePadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     public val assistantMessagePadding: PaddingValues = PaddingValues(0.dp),
     public val feedbackButtonColor: Color = Color.Unspecified,
+    public val carouselCardBackground: Color = Color.Unspecified,
+    public val onCarouselCardBackground: Color = Color.Unspecified,
+    public val carouselCardBorderColor: Color = Color.Unspecified,
 ) {
 
     @Deprecated("Use assistantMessageBackground.", ReplaceWith("assistantMessageBackground"))

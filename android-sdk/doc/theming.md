@@ -15,6 +15,7 @@ Every value defaults to your app `MaterialTheme`, so a chat dropped into an app 
   - [Messages](#messages)
   - [Quick replies](#quick-replies)
   - [Message buttons](#message-buttons)
+  - [Carousels](#carousels)
   - [Typing indicator](#typing-indicator)
 - [Light and dark](#light-and-dark)
 - [Full theming example](#full-theming-example)
@@ -134,6 +135,14 @@ These paint the buttons stacked under a message, both the ones that answer the c
 - **`selectedPostbackBackground`** (`Color`): Background of the button the person tapped. Defaults to the Material `secondaryContainer` color.
 - **`onSelectedPostbackBackground`** (`Color`): Color of the text on the button the person tapped. Defaults to the Material `onSecondaryContainer` color.
 - **`selectedPostbackBorderColor`** (`Color`): Color of the line around the button the person tapped. Defaults to `Color.Unspecified`, which keeps `postbackBorderColor`.
+
+### Carousels
+
+These paint the cards of a carousel message. Their buttons use the postback values above, and the one the person tapped is highlighted with the `selectedPostback*` values.
+
+- **`carouselCardBackground`** (`Color`): Background of a card. Defaults to the Material `surface` color.
+- **`onCarouselCardBackground`** (`Color`): Color of the title on a card. Defaults to the Material `onSurface` color.
+- **`carouselCardBorderColor`** (`Color`): Color of the line around a card. Defaults to the Material `outlineVariant` color.
 
 ### Avatars
 

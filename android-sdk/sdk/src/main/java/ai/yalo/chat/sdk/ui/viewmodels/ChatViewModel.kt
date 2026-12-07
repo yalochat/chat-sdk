@@ -21,6 +21,8 @@ import ai.yalo.chat.sdk.data.repositories.voice.VoicePlayback
 import ai.yalo.chat.sdk.data.repositories.voice.VoiceRecording
 import ai.yalo.chat.sdk.data.repositories.voice.VoiceRepository
 import ai.yalo.chat.sdk.data.repositories.yalomessage.YaloMessageRepository
+import ai.yalo.chat.sdk.domain.models.CarouselMedia
+import ai.yalo.chat.sdk.domain.models.CarouselMediaType
 import ai.yalo.chat.sdk.domain.models.ChatMessage
 import ai.yalo.chat.sdk.domain.models.CommandRequest
 import ai.yalo.chat.sdk.domain.models.FeedbackRating
@@ -31,6 +33,7 @@ import ai.yalo.chat.sdk.domain.models.MessageType
 import ai.yalo.chat.sdk.domain.models.VideoAttachment
 import ai.yalo.chat.sdk.domain.models.quickReplies
 import ai.yalo.chat.sdk.log.YaloLog
+import ai.yalo.chat.sdk.ui.carousel.CarouselMediaPreview
 import ai.yalo.chat.sdk.ui.videos.VideoPreview
 import android.content.Context
 import android.net.Uri
@@ -348,6 +351,25 @@ internal class ChatViewModel(
     }
 
     /**
+     * The picture or video of a carousel card, downloaded and ready to draw, or
+     * nothing when it cannot be fetched or read.
+     */
+    suspend fun carouselMediaOf(media: CarouselMedia): CarouselMediaPreview? {
+        val file: File = fileOf(null, media.url).getOrNull() ?: return null
+        return when (media.type) {
+            CarouselMediaType.Image -> withContext(Dispatchers.Default) { decodeImage(file)?.asImageBitmap() }
+                ?.let { picture -> CarouselMediaPreview.Image(picture) }
+
+            CarouselMediaType.Video -> withContext(Dispatchers.Default) { decodeVideo(file) }
+                ?.let { frame ->
+                    CarouselMediaPreview.Video(
+                        VideoPreview(file = file, poster = frame.poster.asImageBitmap(), durationMillis = frame.durationMillis),
+                    )
+                }
+        }
+    }
+
+    /**
      * Plays [message], or pauses it when it is the one already playing.
      *
      * A note the person recorded is played from the recording itself. One the
@@ -388,6 +410,27 @@ internal class ChatViewModel(
             val buttons = message.buttons.map { other -> other.copy(selected = other == button) }
             if (id != null && buttons != message.buttons) {
                 chatMessageRepository.updateButtons(id, buttons).onSuccess { loadMessages() }
+            }
+            send(button.text)
+        }
+    }
+
+    /**
+     * Says a button on card [itemIndex] of a carousel back to the channel, as
+     * if the person had typed it, and keeps it highlighted as the one picked
+     * the same way [onPostback] does. Cards often share button texts, so the
+     * card is what tells them apart.
+     */
+    fun onCarouselButton(message: ChatMessage, itemIndex: Int, button: MessageButton) {
+        viewModelScope.launch {
+            val id = message.id
+            val carousel = message.carousel.mapIndexed { index, item ->
+                item.copy(
+                    buttons = item.buttons.map { other -> other.copy(selected = index == itemIndex && other == button) },
+                )
+            }
+            if (id != null && carousel != message.carousel) {
+                chatMessageRepository.updateCarousel(id, carousel).onSuccess { loadMessages() }
             }
             send(button.text)
         }

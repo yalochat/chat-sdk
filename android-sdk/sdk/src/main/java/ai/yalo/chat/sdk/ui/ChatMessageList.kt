@@ -1,6 +1,8 @@
 // Copyright (c) Yalochat, Inc. All rights reserved.
 package ai.yalo.chat.sdk.ui
 
+import ai.yalo.chat.sdk.domain.models.CarouselMedia
+import ai.yalo.chat.sdk.ui.carousel.CarouselMediaPreview
 import ai.yalo.chat.sdk.AvatarDisplay
 import ai.yalo.chat.sdk.MessageButtonsPosition
 import ai.yalo.chat.sdk.TypingIndicatorAvatarPosition
@@ -95,6 +97,8 @@ internal fun ChatMessageList(
     onVoiceMessageToggled: (ChatMessage) -> Unit = {},
     loadImage: suspend (ChatMessage) -> ImageBitmap? = { null },
     loadVideo: suspend (ChatMessage) -> VideoPreview? = { null },
+    loadCarouselMedia: suspend (CarouselMedia) -> CarouselMediaPreview? = { null },
+    onCarouselButton: (ChatMessage, Int, MessageButton) -> Unit = { _, _, _ -> },
     onFeedback: ((ChatMessage, FeedbackRating) -> Unit)? = null,
     listState: LazyListState = rememberLazyListState(),
     userAvatar: YaloChatMessageAvatar = YaloChatMessageAvatar.None,
@@ -195,6 +199,8 @@ internal fun ChatMessageList(
                         onVoiceMessageToggled = onVoiceMessageToggled,
                         loadImage = loadImage,
                         loadVideo = loadVideo,
+                        loadCarouselMedia = loadCarouselMedia,
+                        onCarouselButton = onCarouselButton,
                         onFeedback = onFeedback.takeIf { index < firstUserMessageIndex },
                         userAvatar = userAvatar,
                         assistantAvatar = assistantAvatar,

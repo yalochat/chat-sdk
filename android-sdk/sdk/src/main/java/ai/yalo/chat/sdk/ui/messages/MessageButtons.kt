@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 internal const val CHAT_MESSAGE_BUTTON_TAG: String = "yalo-chat-message-button"
@@ -42,6 +43,9 @@ internal const val CHAT_LINK_ICON_TAG: String = "yalo-chat-link-icon"
  * Every other button, a link with no address included, says its text back to
  * the channel through [onButtonClick]. The one the person picked last is drawn
  * highlighted.
+ *
+ * [label] picks the text drawn on a button, which may be shorter than the one
+ * it says back, and [singleLine] keeps each label to one line.
  */
 @Composable
 internal fun MessageButtons(
@@ -49,6 +53,8 @@ internal fun MessageButtons(
     onButtonClick: (MessageButton) -> Unit,
     modifier: Modifier = Modifier,
     fillWidth: Boolean = true,
+    label: (MessageButton) -> String = { button -> button.text },
+    singleLine: Boolean = false,
 ) {
     val theme = currentChatTheme
     val uriHandler = LocalUriHandler.current
@@ -93,10 +99,12 @@ internal fun MessageButtons(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = button.text,
+                        text = label(button),
                         modifier = Modifier.weight(1f, fill = false),
                         style = MaterialTheme.typography.labelLarge,
                         textAlign = TextAlign.Center,
+                        maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     if (url != null) {
                         Icon(

@@ -77,6 +77,12 @@ export type ChatTheme = {
   onUserAvatarBackground?: ColorValue;
   assistantAvatarBackground?: ColorValue;
   onAssistantAvatarBackground?: ColorValue;
+  /** Background of a carousel card. */
+  carouselCardBackground?: ColorValue;
+  /** Color of the title on a carousel card. */
+  onCarouselCardBackground?: ColorValue;
+  /** Color of the line around a carousel card. */
+  carouselCardBorderColor?: ColorValue;
   /**
    * A triangle under the bubble that shows the avatar, pointing at it. Left
    * out, bubbles have none.

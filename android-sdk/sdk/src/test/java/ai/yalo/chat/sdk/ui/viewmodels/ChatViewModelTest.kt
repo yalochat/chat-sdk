@@ -20,6 +20,10 @@ import ai.yalo.chat.sdk.domain.models.MessageButtonType
 import ai.yalo.chat.sdk.domain.models.MessageRole
 import ai.yalo.chat.sdk.domain.models.MessageType
 import ai.yalo.chat.sdk.domain.models.VideoAttachment
+import ai.yalo.chat.sdk.domain.models.CarouselItem
+import ai.yalo.chat.sdk.domain.models.CarouselMedia
+import ai.yalo.chat.sdk.domain.models.CarouselMediaType
+import ai.yalo.chat.sdk.ui.carousel.CarouselMediaPreview
 import ai.yalo.chat.sdk.domain.models.VoiceNote
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
@@ -641,6 +645,29 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun saysACarouselButtonBackToTheChannel() {
+        val viewModel = chatViewModel()
+        yaloMessageRepository.answer(carousel())
+        val shown = viewModel.uiState.messages.first()
+
+        viewModel.onCarouselButton(shown, 1, shown.carousel[1].buttons.first())
+
+        assertEquals(listOf("Add to cart"), yaloMessageRepository.sent.map { it.content })
+    }
+
+    @Test
+    fun picksOnlyTheCarouselButtonOnTheCardThatWasTapped() {
+        val viewModel = chatViewModel()
+        yaloMessageRepository.answer(carousel())
+        val shown = viewModel.uiState.messages.first()
+
+        viewModel.onCarouselButton(shown, 1, shown.carousel[1].buttons.first())
+
+        val cards = viewModel.uiState.messages.last().carousel
+        assertEquals(listOf(false, true), cards.map { card -> card.buttons.single().selected })
+    }
+
+    @Test
     fun waitsForAReplyToAChosenAnswer() {
         val viewModel = chatViewModel()
 
@@ -1211,6 +1238,52 @@ class ChatViewModelTest {
         timestamp = SENT_AT,
         wiId = if (role == MessageRole.Agent) "wi-image" else null,
         image = picture,
+    )
+
+    @Test
+    fun fetchesTheVideoOfACarouselCard() = runBlocking {
+        mediaRepository.downloadedFile = playableVideo(durationMillis = "9000")
+        val viewModel = chatViewModel()
+
+        val preview = viewModel.carouselMediaOf(CarouselMedia(CarouselMediaType.Video, "https://media.example.com/promo.mp4"))
+
+        assertEquals(9_000L, (preview as? CarouselMediaPreview.Video)?.preview?.durationMillis)
+        assertEquals(listOf("https://media.example.com/promo.mp4"), mediaRepository.downloaded)
+    }
+
+    @Test
+    fun fetchesThePictureOfACarouselCard() = runBlocking {
+        mediaRepository.downloadedFile = folder.newFile("cola.png").apply { writeBytes(ByteArray(4_096)) }
+        val viewModel = chatViewModel()
+
+        val preview = viewModel.carouselMediaOf(CarouselMedia(CarouselMediaType.Image, "https://media.example.com/cola.png"))
+
+        assertTrue(preview is CarouselMediaPreview.Image)
+    }
+
+    @Test
+    fun readsNoCarouselMediaWhenTheDownloadIsNotWhatTheCardSays() = runBlocking {
+        mediaRepository.downloadedFile = folder.newFile("not-a-video.mp4")
+        val viewModel = chatViewModel()
+
+        assertNull(viewModel.carouselMediaOf(CarouselMedia(CarouselMediaType.Video, "https://media.example.com/promo.mp4")))
+    }
+
+    @Test
+    fun readsNoCarouselMediaWhenThereIsNowhereToReadItFrom() = runBlocking {
+        val viewModel = chatViewModel()
+
+        assertNull(viewModel.carouselMediaOf(CarouselMedia(CarouselMediaType.Image, "")))
+    }
+
+    private fun carousel(): ChatMessage = ChatMessage(
+        role = MessageRole.Agent,
+        type = MessageType.Carousel,
+        timestamp = SENT_AT,
+        wiId = "wi-carousel",
+        carousel = listOf("Cola", "Water").map { title ->
+            CarouselItem(title = title, buttons = listOf(postback("Add to cart")))
+        },
     )
 
     private fun videoMessage(video: VideoAttachment): ChatMessage = ChatMessage(
